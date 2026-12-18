@@ -345,8 +345,15 @@
     const gap = Math.max(0, p.lidGap ?? 0.2), ft = 1.6;
     const Rf = Math.min(rBottom - 0.5, hole + 4);
     const out = { pos: [], idx: [], thick: [] };
-    append(out, lathe([[0, 0], [Rf - 0.5, 0], [Rf, 0.5], [Rf, ft], [0, ft]], 96), 3);
     const rO = hole - gap, rI = rO - 1.2, bd = 0.5;
+    const slot = Math.max(0, p.wireSlot || 0);
+    if (slot > 0) {
+      // прорезь под провод гирлянды: от края фланца внутрь отверстия, между лепестками (угол 0),
+      // провод заводится сбоку, после того как гирлянда уложена в шар
+      const rIn = Math.max(4, rI - 2.5), al = Math.asin(Math.min(0.9, slot / 2 / rIn));
+      append(out, lathe([[0, 0], [rIn, 0], [rIn, ft], [0, ft]], 96), 3);
+      append(out, sweep([[rIn - 0.4, 0], [Rf - 0.5, 0], [Rf, 0.5], [Rf, ft], [rIn - 0.4, ft]], 90, al, TAU - al), 3);
+    } else append(out, lathe([[0, 0], [Rf - 0.5, 0], [Rf, 0.5], [Rf, ft], [0, ft]], 96), 3);
     const zb = ft - 0.6, zs = ft + sleeve.h + gap, zt = zs + 1.2;
     // профиль лепестка (r,z), обход против часовой; веер торца от вершины 0 = (rI, zt)
     const prof = [[rI, zt], [rI, zb], [rO, zb], [rO, zs], [rO + bd, zs + 0.1], [rO + bd, zs + 0.4], [rO, zt]];
@@ -355,7 +362,7 @@
       append(out, sweep(prof, 14, a0, a1), 3);
     }
     return finish(Float32Array.from(out.pos), Uint32Array.from(out.idx), Float32Array.from(out.thick),
-      { tMin: 3, tMax: 3, frameT: 3, extra: [['Ø крышки', 2 * Rf], ['Зазор', gap]] });
+      { tMin: 3, tMax: 3, frameT: 3, extra: [['Ø крышки', 2 * Rf], ['Зазор', gap]].concat(p.wireSlot > 0 ? [['Прорезь под провод', p.wireSlot]] : []) });
   }
 
   // ---------- плоская / дуга внутрь / дуга наружу / цилиндр

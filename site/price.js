@@ -11,6 +11,9 @@
     wear: 60,         // ₸ в час: сопло, лента стола, сам принтер
     led: 250,         // ₸ светодиодная свеча-таблетка
     thread: 30,       // ₸ нитка или лента
+    garland: 3000,    // ₸ гирлянда-нить «роса» (USB, пульт), уточните у поставщика
+    garlandLen: 10,   // м в одной гирлянде
+    garlandM: 0.7,    // м гирлянды на шар: ≈ 0,45 м внутри + провисание до соседнего
     fail: 8,          // % на брак
     markup: 30,       // % наценки
     purgeG: 0.42,     // г пластика на одну смену цвета (промывка), замер в Bambu Studio
@@ -101,11 +104,15 @@
         per[u.idx].g += u.it.est.g + u.it.est.lidG + u.it.est.sup; per[u.idx].purge += purge * k; per[u.idx].min += min * k;
       }
     }
+    // гирлянды на весь заказ: целыми штуками, делим поровну на шары с гирляндой
+    const gBalls = items.reduce((s, it) => s + (it.est && it.extra === 'garland' ? (it.qty || 1) : 0), 0);
+    T.garlands = gBalls ? Math.ceil(gBalls * S.garlandM / Math.max(0.1, S.garlandLen)) : 0;
+    const garlandShare = gBalls ? T.garlands * S.garland / gBalls : 0;
     items.forEach((it, i) => {
       const p = per[i], q = it.qty || 1;
       const fil = (p.g + p.purge) / 1000 * S.kg;
       const power = p.min / 60 * S.watt / 1000 * S.kwh, wear = p.min / 60 * S.wear;
-      const parts = q * (it.extra === 'ornament' ? S.led + S.thread : it.extra === 'lamp' ? S.led : 0);
+      const parts = q * (it.extra === 'ornament' ? S.led + S.thread : it.extra === 'garland' ? S.thread : it.extra === 'lamp' ? S.led : 0) + (it.extra === 'garland' && it.est ? garlandShare * q : 0);
       const base = (fil + power + wear) * (1 + S.fail / 100) + parts;
       p.fil = fil; p.power = power; p.wear = wear; p.parts = parts; p.base = base;
       p.cost = base * (1 + S.markup / 100); p.one = p.cost / q;

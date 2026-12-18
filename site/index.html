@@ -315,6 +315,7 @@ details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weigh
 .prices em{font-style:normal;font-size:11.5px;color:var(--mute)}
 .linkbtn{justify-self:start;background:none;border:0;padding:0;font-size:12.5px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:28px}
 .route{grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px}
+.lightpick{margin-top:12px}.lightpick .rl{margin-bottom:4px}
 @media(max-width:1000px){
   .viewcol{top:0;z-index:4;margin-inline:calc(-1*max(14px,2.5vw));padding-inline:max(14px,2.5vw);background:var(--bg);padding-block:8px 4px}
   .stage{height:min(42vh,380px);min-height:240px}
@@ -424,15 +425,22 @@ details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weigh
       </div>
       <label data-for="arcIn arcOut"><span class="rl">Изгиб <output id="arcO"></output></span><input type="range" id="arc" min="20" max="300" step="5"></label>
       <label data-for="cylinder" id="cylSpanBox"><span class="rl">Фото по кругу <output id="cylSpanO"></output></span><input type="range" id="cylSpan" min="60" max="360" step="10"></label>
+      <div data-for="ornament" class="lightpick">
+        <span class="rl">Чем светить</span>
+        <div class="tabs" role="group" aria-label="Чем светить">
+          <button id="lCandle" aria-pressed="true">Свеча-таблетка</button>
+          <button id="lGarland" aria-pressed="false">Гирлянда внутри</button>
+        </div>
+      </div>
       <div class="row keep" data-for="sphere ornament">
-        <label class="check"><input type="checkbox" id="lid"> Крышка снизу</label>
+        <label class="check" id="lidBox"><input type="checkbox" id="lid"> Крышка снизу</label>
         <label data-for="ornament">Петелька<select id="loopD">
           <option value="4">Нитка, Ø4 мм</option>
           <option value="6">Шнурок, Ø6 мм</option>
           <option value="10">Лента, Ø10 мм</option>
         </select></label>
       </div>
-      <p class="note"><span data-for="sphere ornament">Внутрь ставится свеча-таблетка Ø38 мм через отверстие 40 мм. Крышка печатается рядом и защёлкивается лепестками.</span><span data-for="cylinder">Диаметр внутренний, под лампу.</span><span data-for="flat arcIn arcOut">Высота берётся по пропорциям фото; несколько фото встают в ряд.</span> Стенки, отверстие и поля: в «Тонкой настройке».</p>
+      <p class="note"><span data-for="sphere ornament" id="lightNote">Внутрь ставится свеча-таблетка Ø38 мм через отверстие 40 мм. Крышка печатается рядом и защёлкивается лепестками.</span><span data-for="cylinder">Диаметр внутренний, под лампу.</span><span data-for="flat arcIn arcOut">Высота берётся по пропорциям фото; несколько фото встают в ряд.</span> Стенки, отверстие и поля: в «Тонкой настройке».</p>
       <div class="eco"><button id="eco">Экономнее</button><span id="ecoInfo"></span></div>
     </section>
 
@@ -531,7 +539,7 @@ details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weigh
     <li><i>2</i><b>Пресет</b><p>Катушки в AMS lite в том порядке, как в списке филаментов файла; без раскраски хватит белого PLA. Сопло 0,4. В «Процесс» выберите «0.12mm Fine @BBL A1»: на шаре слой 0,2 даёт заметные ступеньки на свету.</p></li>
     <li><i>3</i><b>Сплошная стенка</b><p>Литофания светит сквозь пластик, поэтому внутри не должно быть узора заполнения: только периметры и 100%.</p></li>
     <li><i>4</i><b>Поддержки</b><p>Панели и цилиндр печатаются стоя, без поддержек. Шару нужны древовидные поддержки снаружи, а внутрь ставится блокировщик (ниже).</p></li>
-    <li><i>5</i><b>Крышка</b><p>Отдельной пластиной: фланцем вниз, лепестками вверх, без поддержек. Обычный пресет 0,20 подходит.</p></li>
+    <li><i>5</i><b>Крышка и свет</b><p>Крышка печатается рядом: фланцем вниз, лепестками вверх, без поддержек. Гирлянда внутри: заправьте в шар 40–50 см нити «роса» (4–5 огоньков), заведите провод в прорезь крышки сбоку и защёлкните крышку. Так же следующий шар, на той же нити.</p></li>
   </ol>
 
   <h3 class="setH">Точные значения в Bambu Studio <small>в файле 3MF они уже выставлены; для STL задайте их сами во вкладках «Процесс» (включите «Расширенные»)</small></h3>
@@ -575,13 +583,13 @@ details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weigh
 </footer>
 </div>
 
-<script src="litho.js?v=20261218f"></script>
-<script src="bambu_a1.js?v=20261218f"></script>
-<script src="bambu3mf.js?v=20261218f"></script>
-<script src="paint.js?v=20261218f"></script>
-<script src="price.js?v=20261218f"></script>
+<script src="litho.js?v=20261218h"></script>
+<script src="bambu_a1.js?v=20261218h"></script>
+<script src="bambu3mf.js?v=20261218h"></script>
+<script src="paint.js?v=20261218h"></script>
+<script src="price.js?v=20261218h"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="tree.js?v=20261218f"></script>
-<script src="app.js?v=20261218f"></script>
+<script src="tree.js?v=20261218h"></script>
+<script src="app.js?v=20261218h"></script>
 </body>
 </html>

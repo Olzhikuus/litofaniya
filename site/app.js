@@ -1,7 +1,7 @@
 /* Страница генератора: фото, форма, размер, цвет кистью, ёлка, заказ из нескольких шаров и цена. */
 {
 const $ = (id) => document.getElementById(id);
-const DEF = {shape:'ornament',diameter:80,width:120,frame:3,frameC:3,arc:120,cylSpan:180,tMin:0.8,tMax:3,holeD:40,collar:4,lid:true,lidGap:0.2,loopD:6,mode:'window',span:140,vShift:0,vShifts:[0,0,0,0],rot:0,bg:0.5,contrast:1,brightness:0,smooth:1,invert:false,curve:'light',quality:'normal',fmt:'3mf',view:'glow',led:'warm',brush:6};
+const DEF = {shape:'ornament',diameter:80,width:120,frame:3,frameC:3,arc:120,cylSpan:180,tMin:0.8,tMax:3,holeD:40,collar:4,lid:true,lidGap:0.2,loopD:6,mode:'window',span:140,vShift:0,vShifts:[0,0,0,0],rot:0,bg:0.5,contrast:1,brightness:0,smooth:1,invert:false,curve:'light',quality:'normal',fmt:'3mf',view:'glow',led:'warm',brush:6,light:'candle'};
 const UI = ['view','fmt','quality','led','brush'];           // общие для всех шаров настройки вида
 // pitch: шаг сетки шара по поверхности, мм; step/maxPts: панели и цилиндр. drag — пока тянете фото
 const Q = {drag:{lon:240,lat:120,pitch:1.5,maxLon:288,step:0.9,maxPts:30000}, tree:{lon:240,lat:120,pitch:1.1,maxLon:360,step:0.7,maxPts:50000},
@@ -49,7 +49,13 @@ function fill() {
   $('wrapNote').hidden = wrapOk || P.mode !== 'wrap';
   $('spanBox').hidden = (P.mode === 'wrap' && wrapOk) || photos.length > 1;
   $('cylSpanBox').hidden = P.shape !== 'cylinder' || photos.length > 1;
-  $('gapBox').hidden = !P.lid || !sphereLike();
+  const garl = P.shape === 'ornament' && P.light === 'garland';
+  $('lCandle').setAttribute('aria-pressed', !garl); $('lGarland').setAttribute('aria-pressed', garl);
+  $('lidBox').hidden = garl;
+  $('lightNote').textContent = garl
+    ? 'Внутрь заправляется 40–50 см гирлянды-нити «роса» (4–5 огоньков). Провод заходит и выходит через прорезь в крышке, поэтому все шары висят на одной гирлянде с одним выключателем. Гирлянда идёт в комплекте, её цена в заказе.'
+    : 'Внутрь ставится свеча-таблетка Ø38 мм через отверстие 40 мм. Крышка печатается рядом и защёлкивается лепестками.';
+  $('gapBox').hidden = !(P.lid || garl) || !sphereLike();
   $('fillLid').hidden = !(sphereLike() && P.lid);
   ['vGlow','vPlain','vTree'].forEach(id => $(id).setAttribute('aria-pressed', P.view === {vGlow:'glow',vPlain:'plain',vTree:'tree'}[id]));
   if (!round() && dragMode === 'photo') dragMode = 'view';
@@ -225,6 +231,9 @@ function params(q, p0, cnt) {
   const p = {...base, ...Q[q || base.quality]};
   if (base.shape === 'cylinder') p.frame = base.frameC;
   if (n > 1 && p.mode === 'wrap') p.mode = 'window';
+  // гирлянда внутри: крышка обязательна, в ней прорезь под провод
+  if (base.shape === 'ornament' && base.light === 'garland') { p.lid = true; p.holeD = Math.max(p.holeD || 0, 30); p.wireSlot = 3.5; }
+  else p.wireSlot = 0;
   return p;
 }
 function msg(t) { $('msg').textContent = t; }
@@ -691,7 +700,7 @@ $('brushR').addEventListener('input', () => { P.brush = +$('brushR').value; $('b
 const treeGeo = new Map();
 function treeKey(it) {
   return JSON.stringify([it.P.shape, it.P.diameter, it.P.width, it.P.tMin, it.P.tMax, it.P.holeD, it.P.lid, it.P.loopD, it.P.rot, it.P.vShift, it.P.vShifts, it.P.span, it.P.mode, it.P.bg,
-    it.P.contrast, it.P.brightness, it.P.smooth, it.P.invert, it.P.curve, it.P.arc, it.P.cylSpan, it.paint.slots, it.paint.ver, it.photos.map(p => p.url.length + ':' + JSON.stringify(p.crop))]);
+    it.P.contrast, it.P.light, it.P.brightness, it.P.smooth, it.P.invert, it.P.curve, it.P.arc, it.P.cylSpan, it.paint.slots, it.paint.ver, it.photos.map(p => p.url.length + ':' + JSON.stringify(p.crop))]);
 }
 function treeSync(animate) {
   if (!T || P.view !== 'tree') return;
@@ -710,7 +719,7 @@ function treeSync(animate) {
       } catch (e) { return; }
     }
     for (let q = 0; q < Math.min(it.qty, 3); q++)
-      list.push({key: it.id + ':' + q, geo: tg.geo, size: tg.size, kind: it.P.shape === 'ornament' ? 'hang' : 'floor', current: i === cur && q === 0, isNew: !!(animate && (animate === true ? i === cur : animate === it.id))});
+      list.push({key: it.id + ':' + q, geo: tg.geo, size: tg.size, kind: it.P.shape === 'ornament' ? 'hang' : 'floor', garland: it.P.shape === 'ornament' && it.P.light === 'garland', current: i === cur && q === 0, isNew: !!(animate && (animate === true ? i === cur : animate === it.id))});
   });
   T.set(list);
 }
@@ -727,7 +736,7 @@ function globalFilaments() {
 }
 function quoteFor(list) {
   const ids = globalFilaments();
-  return Price.quote(list.map(it => ({est: it.est, qty: it.qty, gmap: it.paint.slots.map(id => Math.max(0, ids.indexOf(id))), extra: it.P.shape === 'ornament' ? 'ornament' : it.P.shape === 'sphere' ? 'lamp' : 'none'})), PS);
+  return Price.quote(list.map(it => ({est: it.est, qty: it.qty, gmap: it.paint.slots.map(id => Math.max(0, ids.indexOf(id))), extra: it.P.shape === 'ornament' ? (it.P.light === 'garland' ? 'garland' : 'ornament') : it.P.shape === 'sphere' ? 'lamp' : 'none'})), PS);
 }
 function renderOrder() {
   const money = Price.money, ids = globalFilaments();
@@ -763,7 +772,7 @@ function renderOrder() {
     ['Печать', `≈ ${Price.hm(T0.min)}` + (T0.plates > 1 ? `, ${T0.plates} пластины` : '')],
     ['Смен цвета', T0.changes ? `${T0.changes}` : 'нет'],
     ['Пластик, ₸', money(T0.fil)], ['Электричество', money(T0.power)], ['Износ принтера', money(T0.wear)],
-    ['Светодиоды, нитки', money(T0.parts)], [`Брак ${PS.fail}% и наценка ${PS.markup}%`, money(T0.cost - T0.base + (T0.base - T0.fil - T0.power - T0.wear - T0.parts))],
+    [T0.garlands ? `Нитки, гирлянда «роса» ${PS.garlandLen} м × ${T0.garlands}` : 'Светодиоды, нитки', money(T0.parts)], [`Брак ${PS.fail}% и наценка ${PS.markup}%`, money(T0.cost - T0.base + (T0.base - T0.fil - T0.power - T0.wear - T0.parts))],
   ];
   $('sum').innerHTML = '<dl>' + rows.map(() => '<div><dt></dt><dd></dd></div>').join('') + '</dl><p class="total"><span>Итого</span><b></b></p>';
   $('sum').querySelectorAll('dl div').forEach((d, i) => { d.children[0].textContent = rows[i][0]; d.children[1].textContent = rows[i][1]; });
@@ -778,6 +787,7 @@ function tips(q, ids) {
     const one = quoteFor([it]).total;
     const mono = Price.quote([{est: Price.mono(it.est), qty: it.qty, gmap: [0], extra: 'x'}], PS).total;
     if (one.changes > 0) out.push(['save', `Одним цветом этот шар дешевле на ${money(one.cost - quoteFor([Object.assign({}, it, {est: Price.mono(it.est)})]).total.cost)} и печатается на ${Price.hm(one.min - mono.min)} быстрее: ${one.changes} смен цвета тратят ${Math.round(one.purge)} г на промывку.`]);
+    if (P.shape === 'ornament' && P.light === 'garland' && q.total.garlands) out.push(['save', `Гирлянда в комплекте: ${q.total.garlands} шт. по ${PS.garlandLen} м на весь заказ, примерно ${String(PS.garlandM).replace('.', ',')} м на шар (внутри и между шарами).`]);
     if (paint.loop && P.shape === 'ornament') out.push(['save', 'Петелька другим цветом даёт смену цвета на каждом слое петельки. Дешевле: петелька цветом шара, а цветная лента или нитка.']);
     const cap = Math.max(1, Math.floor(232 / ((it.est.d + 10))) ** 2);
     if (cap > 1 && items.length === 1 && it.qty === 1) {
@@ -802,7 +812,8 @@ function variants() {
 }
 function pricesUI() {
   const F = [['kg', 'Катушка PLA 1 кг', '₸'], ['kwh', 'Электричество', '₸/кВт·ч'], ['watt', 'Мощность принтера', 'Вт'], ['wear', 'Износ принтера', '₸/ч'],
-    ['led', 'Светодиод-свеча', '₸'], ['thread', 'Нитка или лента', '₸'], ['fail', 'Запас на брак', '%'], ['markup', 'Наценка', '%'],
+    ['led', 'Светодиод-свеча', '₸'], ['thread', 'Нитка или лента', '₸'],
+    ['garland', 'Гирлянда «роса» в комплект', '₸'], ['garlandLen', 'Длина гирлянды', 'м'], ['garlandM', 'Гирлянды на один шар', 'м'], ['fail', 'Запас на брак', '%'], ['markup', 'Наценка', '%'],
     ['purgeG', 'Промывка на смену цвета', 'г'], ['changeS', 'Время смены цвета', 'с']];
   const box = $('prices'); box.innerHTML = '';
   F.forEach(([k, name, u]) => {
@@ -906,6 +917,8 @@ document.querySelectorAll('[data-shape]').forEach(b => b.addEventListener('click
 }));
 $('invert').addEventListener('change', () => { P.invert = $('invert').checked; save(); schedule(); });
 $('lid').addEventListener('change', () => { P.lid = $('lid').checked; if (P.lid && !P.holeD) P.holeD = 40; fill(); save(); schedule(); });
+$('lCandle').addEventListener('click', () => { P.light = 'candle'; fill(); save(); schedule(); });
+$('lGarland').addEventListener('click', () => { P.light = 'garland'; fill(); save(); schedule(); });
 $('loopD').addEventListener('change', () => { P.loopD = +$('loopD').value; save(); schedule(); });
 $('fmt').addEventListener('change', () => { P.fmt = $('fmt').value; save(); if (mesh) stats(mesh); });
 $('quality').addEventListener('change', () => { P.quality = $('quality').value; save(); schedule(); });

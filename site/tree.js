@@ -85,6 +85,31 @@
     const haloTex = new THREE.CanvasTexture(hc);
     for (let i = 0; i < 6; i++) { const l = new THREE.PointLight(0xffd29a, 0, 520, 2); scene.add(l); lights.push(l); }
 
+    // провод гирлянды: от розетки на полу через все шары с гирляндой внутри
+    const WMAX = 18 * 40, wireGeo = new THREE.BufferGeometry();
+    wireGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WMAX * 3), 3));
+    const wire = new THREE.Line(wireGeo, new THREE.LineBasicMaterial({ color: 0xe2c48c }));
+    wire.frustumCulled = false; scene.add(wire);
+    const PLUG = new THREE.Vector3(260, 4, 240);
+    function drawWire() {
+      const pts = [];
+      for (const ob of orn.values()) if (ob.garland && ob.kind === 'hang') { const v = new THREE.Vector3(); ob.mesh.localToWorld(v.set(0, 0, 1)); pts.push(v); }
+      if (!pts.length) { wire.visible = false; return; }
+      wire.visible = true; pts.unshift(PLUG);
+      const arr = wireGeo.attributes.position.array; let k = 0;
+      for (let i = 0; i + 1 < pts.length && k < WMAX - 40; i++) {
+        // провод идёт вокруг ёлки снаружи веток (по углу и радиусу), с провисанием
+        const a = pts[i], b = pts[i + 1], sag = 18 + a.distanceTo(b) * 0.1;
+        const aa = Math.atan2(a.x, a.z); let da = Math.atan2(b.x, b.z) - aa; da = ((da + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+        const ra = Math.hypot(a.x, a.z), rb = Math.hypot(b.x, b.z);
+        for (let s = 0; s <= 39; s++) {
+          const t = s / 39, y = a.y + (b.y - a.y) * t - sag * 4 * t * (1 - t), an = aa + da * t;
+          const r = Math.max(ra + (rb - ra) * t, y > Y0 ? rAt(y) + 38 : 0);
+          arr[k * 3] = r * Math.sin(an); arr[k * 3 + 1] = y; arr[k * 3 + 2] = r * Math.cos(an); k++;
+        }
+      }
+      wireGeo.setDrawRange(0, k); wireGeo.attributes.position.needsUpdate = true;
+    }
     function place(kind, iHang, iFloor) {
       if (kind === 'hang') {
         const [f, a] = SLOTS[iHang % SLOTS.length], y = Y0 + f * HT, r = rAt(y) + 48;
@@ -121,7 +146,7 @@
           ob = { root: rootG, pivot, mesh, mat, halo, geo: it.geo, size: it.size, kind: it.kind, t0: it.isNew && !calm ? -1 : 0, lit: it.isNew && !calm ? 0 : 1, phase: Math.random() * 6 };
           orn.set(it.key, ob);
         }
-        ob.current = !!it.current;
+        ob.current = !!it.current; ob.garland = !!it.garland;
         if (pl.hook) ob.root.position.copy(pl.hook); else ob.root.position.copy(pl.floor);
         ob.home = ob.root.position.clone();
         if (it.isNew && !calm) { ob.t0 = -1; ob.lit = 0; }
@@ -174,6 +199,7 @@
         ob.halo.material.color.setRGB(ledC[0], ledC[1], ledC[2]); ob.halo.material.opacity = 0.5 * ob.lit;
         if (ob.lit > 0) lit.push(ob);
       }
+      drawWire();
       // свет из шаров на ветки: сначала текущий, потом остальные
       lit.sort((a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0));
       lights.forEach((l, i) => {
