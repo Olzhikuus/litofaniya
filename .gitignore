@@ -1,0 +1,6 @@
+.DS_Store
+*.zip
+*.3mf
+*.stl
+.secrets/
+node_modules/

@@ -1,0 +1,28 @@
+# Каждое изменение в ветке main выкладывает папку site/ на https://litofaniya.netlify.app
+name: Выкладка на Netlify
+on:
+  push:
+    branches: [main]
+    paths: ['site/**']
+  workflow_dispatch:
+concurrency: netlify-production
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SITE_ID: f3026e72-41aa-49a2-95fe-1286680614b2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверка, что секрет задан
+        env: { NETLIFY_AUTH_TOKEN: '${{ secrets.NETLIFY_AUTH_TOKEN }}' }
+        run: test -n "$NETLIFY_AUTH_TOKEN" || { echo "::error::Нет секрета NETLIFY_AUTH_TOKEN (Settings → Secrets and variables → Actions)"; exit 1; }
+      - name: Выложить
+        env: { NETLIFY_AUTH_TOKEN: '${{ secrets.NETLIFY_AUTH_TOKEN }}' }
+        run: |
+          cd site && zip -q -r ../site.zip . && cd ..
+          ID=$(curl -sf -X POST -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H "Content-Type: application/zip" \
+               --data-binary @site.zip "https://api.netlify.com/api/v1/sites/$SITE_ID/deploys" | jq -r .id)
+          for i in $(seq 1 40); do
+            S=$(curl -sf -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/deploys/$ID" | jq -r .state)
+            echo "состояние: $S"; [ "$S" = ready ] && exit 0; [ "$S" = error ] && exit 1; sleep 3
+          done; exit 1

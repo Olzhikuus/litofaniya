@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Литофания — фото в STL</title>
+<meta name="description" content="Бесплатный генератор литофаний: до 4 фото на шар-лампу, ёлочный шар с петелькой и крышкой, панель, дугу или цилиндр. Готовый файл 3MF для Bambu Studio с настройками печати внутри или STL.">
+<meta property="og:title" content="Литофания: фото в светящийся шар">
+<meta property="og:description" content="Бесплатный генератор литофаний: до 4 фото на шар-лампу, ёлочный шар с петелькой и крышкой, панель, дугу или цилиндр. Готовый файл 3MF для Bambu Studio с настройками печати внутри или STL.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://litofaniya.netlify.app/">
+<meta name="theme-color" content="#1b1c1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1c1e'/%3E%3Ccircle cx='16' cy='18' r='9' fill='%23f0a23a'/%3E%3Ccircle cx='16' cy='6' r='3' fill='none' stroke='%23f3f1ea' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eceee9;--panel:#fbfbf9;--field:#fff;--rule:#d5d8d1;--rule2:#e5e7e2;--ink:#17191b;--mute:#5a5f65;--film:#1b1c1e;--stage:#1e2023;--edge:#f0a23a;--filmMute:#8f9398;--mark:#c63b1d;--sans:'Golos Text',system-ui,-apple-system,sans-serif;--mono:'PT Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:#c63b1d33}
+a{color:var(--ink);text-underline-offset:3px;text-decoration-color:#17191b55}
+a:hover{text-decoration-color:var(--mark)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(14px,2.5vw)}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#c4c8c0;border-radius:5px;border:2px solid var(--bg)}
+
+/* шапка: плёночная полоса */
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 40px;align-items:center;padding-block:12px;background:var(--film);color:#f2f3ef;box-shadow:0 0 0 100vmax var(--film);clip-path:inset(0 -100vmax)}
+.brand h1{font:650 18px/1.2 var(--sans);margin:0;letter-spacing:-.01em}
+.brand p{margin:1px 0 0;color:var(--filmMute);font-size:12.5px}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0;max-width:560px;justify-self:end;width:100%}
+.route button{display:flex;align-items:baseline;gap:8px;width:100%;background:none;border:0;border-top:2px solid #3a3c40;padding:7px 0 0;cursor:pointer;color:var(--filmMute);text-align:left;transition:border-color .2s,color .2s}
+.route i{font:400 11px var(--mono);font-style:normal;color:inherit}
+.route span{font-size:13px;font-weight:500}
+.route button:hover{color:#f2f3ef}
+.route [data-st=done] button{border-top-color:#f0a23a80;color:#d7d9d5}
+.route [data-st=done] i{color:var(--edge)}
+.route [data-st=now] button{border-top-color:var(--edge);color:#fff}
+.route [data-st=now] i{color:var(--edge)}
+
+/* рабочая зона */
+.work{display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:18px;align-items:start;padding-block:18px 36px}
+.stage{position:relative;background:var(--stage);border-radius:10px;overflow:hidden;height:min(74vh,720px);min-height:360px}
+#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+.seg,.look{position:absolute;display:flex;align-items:center;gap:2px;background:#26282ce6;border:1px solid #3a3d42;border-radius:8px;padding:2px;color:#e9eae6}
+.seg{top:12px;left:12px}
+.seg button,.look button{background:none;border:0;font-size:12.5px;font-weight:500;padding:0 10px;border-radius:6px;min-height:30px;cursor:pointer;color:#b4b8bc}
+.seg button:hover,.look button:hover{color:#fff;background:#ffffff12}
+.seg button[aria-pressed=true]{background:#eef0ec;color:var(--ink)}
+.fs{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:8px;border:1px solid #3a3d42;background:#26282ce6;color:#e9eae6;cursor:pointer;display:grid;place-items:center}
+.fs:hover{background:#34363b}
+.fs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.stage:fullscreen{height:100vh;border-radius:0}
+.hint{position:absolute;bottom:52px;left:14px;font-size:12px;color:#9a9ea3;max-width:min(300px,calc(100% - 330px))}
+#busy{position:absolute;inset:0;display:none;place-items:center;background:#1e2023cc;color:#eef0ec;font:500 14px var(--sans)}
+.seg.drag{top:auto;bottom:12px;left:auto;right:12px}
+.look{bottom:12px;left:12px}
+.look button{display:grid;place-items:center;min-width:30px;color:#e9eae6}
+.look svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.look #lookLab{min-width:92px;color:#9a9ea3;font-variant-numeric:tabular-nums}
+.look #lookLab.on{color:#fff}
+#view:focus-visible{outline:2px solid var(--edge);outline-offset:-2px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;padding:12px 2px 0;font-size:12px;color:var(--mute)}
+.stats b{display:block;color:var(--ink);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* панель */
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:clip}
+.sec{padding:14px 16px 16px;border-bottom:1px solid var(--rule2)}
+.sec h2{display:flex;align-items:center;gap:8px;font:600 14px/1.2 var(--sans);margin:0 0 11px}
+.sec h2 i{font:400 11px var(--mono);font-style:normal;color:var(--mute)}
+.sec h2 i::before{content:"0"}
+label{display:block;font-size:12.5px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row+.row,.row+label,label+label,label+.row,.tabs+label{margin-top:10px}.row>label{margin-top:0}
+input[type=number],select{display:block;width:100%;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--field);border:1px solid #cdd1ca;border-radius:6px;padding:0 10px;min-height:34px;margin-top:4px;transition:border-color .15s}
+input[type=number]:hover,select:hover{border-color:#9ea39b}
+input[type=number]:focus-visible,select:focus-visible{outline:0;border-color:var(--mark);box-shadow:0 0 0 3px #c63b1d26}
+select{font-size:13.5px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:26px;margin:0}
+.rl{display:flex;justify-content:space-between;gap:8px}.rl output{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.check{display:flex;gap:8px;align-items:center;color:var(--ink);min-height:34px;margin-top:4px;font-size:13.5px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--ink);margin:0}
+.row .check{margin-top:18px}
+.note{font-size:12.5px;line-height:1.5;color:var(--mute);margin:10px 0 0}
+.cnt{font:400 12px var(--sans);color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* лента кадров */
+.photos{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--film);border-radius:6px;padding:14px 8px}
+.photos::before,.photos::after{content:"";position:absolute;left:8px;right:8px;height:4px;background:repeating-linear-gradient(90deg,#3d3f43 0 7px,transparent 7px 13px)}
+.photos::before{top:5px}.photos::after{bottom:5px}
+.photos .ph{position:relative;aspect-ratio:1}
+.photos .pick,.photos .add{position:relative;width:100%;aspect-ratio:1;border-radius:3px;border:2px solid transparent;background:#2b2d31;padding:0;overflow:hidden;cursor:pointer}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos .pick:hover{border-color:#6b6e73}
+.photos .pick[aria-pressed=true]{border-color:var(--edge)}
+.photos .pick b{position:absolute;left:0;bottom:0;padding:1px 4px;background:#1b1c1ed9;color:var(--edge);font:400 10px/1.3 var(--mono);border-top-right-radius:3px}
+.photos .pick b::before{content:"0"}
+.photos .x{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;border:2px solid var(--film);background:var(--mark);color:#fff;padding:0;cursor:pointer;display:grid;place-items:center}
+.photos .x svg{width:9px;height:9px;stroke:currentColor;stroke-width:2.4;fill:none}
+.photos .x:hover{background:#de4a29}
+.photos .x:focus-visible{outline:2px solid var(--edge);outline-offset:1px}
+.photos .x::after{content:"";position:absolute;inset:-8px}
+.photos .add{display:grid;place-items:center;align-content:center;gap:2px;border:1px dashed #5b5e63;background:none;color:#b3b6ba;font-size:11px;line-height:1.2;text-align:center}
+.photos .add:hover,.photos .add.over{border-color:var(--edge);color:#fff}
+.photos .add svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.photos .add input{position:absolute;opacity:0;width:1px;height:1px}
+.photos .add:focus-within{outline:2px solid var(--edge);outline-offset:2px}
+.photos .add[aria-disabled=true]{opacity:.35;pointer-events:none}
+
+/* кадрирование */
+.crop{display:grid;justify-items:center;margin-top:10px;background:#e6e8e3;border-radius:6px;padding:8px;overflow:hidden}
+.cropIn{position:relative;display:inline-block;touch-action:none;user-select:none}
+.cropIn img{display:block;max-width:100%;max-height:220px;-webkit-user-drag:none}
+#cropBox{position:absolute;border:1.5px solid var(--mark);box-shadow:0 0 0 999px #17191b99;cursor:move}
+#cropBox .hd{position:absolute;right:-8px;bottom:-8px;width:16px;height:16px;border-radius:3px;background:var(--mark);border:2px solid #fff;cursor:nwse-resize}
+.cropbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;margin-top:8px}
+.meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.meta b{color:var(--ink);font-weight:500}
+.cb{display:flex;gap:6px}
+.cb button,.eco button{min-height:30px;padding:0 11px;border-radius:6px;border:1px solid #cdd1ca;background:var(--field);cursor:pointer;font-size:12.5px;font-weight:500}
+.cb button:hover,.eco button:hover{border-color:#9ea39b}
+.cb button:disabled{opacity:.45;cursor:default}
+.cb #photoDel{display:inline-flex;align-items:center;gap:5px;color:var(--mark)}
+.cb #photoDel:hover{border-color:var(--mark);background:#c63b1d0d}
+.cb #photoDel svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none}
+
+/* ступенчатая шкала */
+.wedge{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:12px;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
+.wedge span{min-height:26px;display:grid;place-items:center;font:400 11px var(--mono)}
+.wedge span+span{border-left:1px solid #17191b33}
+.wcap{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:5px}
+
+/* выбор формы */
+.lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
+.lines button{position:relative;display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid var(--rule);border-radius:8px;background:var(--field);cursor:pointer;text-align:left;color:var(--ink);transition:border-color .15s,background-color .15s}
+.lines button:hover{border-color:#9ea39b}
+.lines .ic{display:block;line-height:0;flex:none;margin-top:1px}
+.lines svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lines b{display:block;font-weight:600;font-size:13px;line-height:1.2}
+.lines small{display:block;color:var(--mute);font-size:12px;line-height:1.3;margin-top:2px}
+.lines button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:#f3f4f0}
+.lines button[aria-pressed=true] svg{stroke:var(--mark)}
+
+/* тонкая настройка */
+details.more{border-bottom:1px solid var(--rule2)}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;min-height:48px;font:600 14px/1.25 var(--sans)}
+details.more>summary:hover{background:#f3f4f0}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary small{font:400 12px var(--sans);color:var(--mute)}
+details.more>summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .2s;flex:none}
+details.more[open]>summary svg{transform:rotate(180deg)}
+.sub{padding:2px 16px 16px}
+.sub h3{font-size:12.5px;font-weight:600;margin:16px 0 8px;color:var(--ink)}
+.sub h3:first-child{margin-top:4px}
+.tabs{display:flex;gap:0;border:1px solid #cdd1ca;border-radius:6px;padding:2px;background:var(--field)}
+.tabs button{flex:1;font-size:13px;font-weight:500;min-height:28px;border-radius:4px;border:0;background:none;cursor:pointer;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.eco{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;font-size:12.5px;color:var(--mute)}
+.eco b{color:var(--ink);font-weight:600}
+
+/* скачивание */
+.bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--rule2);padding:12px 16px 12px;display:grid;gap:8px}
+.go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;font:600 15px var(--sans);background:var(--ink);color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer;transition:background .15s,transform .1s}
+.go:hover{background:#2c2f33}
+.go:active{transform:translateY(1px)}
+.go:disabled{opacity:.6;cursor:wait}
+.go small{font:400 12.5px var(--sans);color:#b9bcc0;font-variant-numeric:tabular-nums}
+.go2{width:100%;min-height:38px;border-radius:8px;border:1px solid var(--ink);background:var(--field);color:var(--ink);font:600 13.5px var(--sans);cursor:pointer}
+.go2:hover{background:#f1f2ee}
+#msg{min-height:1.4em;font-size:12.5px;margin:0;color:var(--mute)}
+#msg:empty{display:none}
+.links{display:flex;gap:16px;flex-wrap:wrap}
+.links button{background:none;border:0;padding:0;font-size:12.5px;cursor:pointer;min-height:28px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#5a5f6555}
+.links button:hover{color:var(--ink)}
+
+/* печать */
+.print{border-top:1px solid var(--rule);padding-block:28px 20px}
+.print h2{font:650 20px/1.2 var(--sans);margin:0 0 16px;letter-spacing:-.01em}
+.stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.stops li{border-top:2px solid var(--ink);padding-top:10px}
+.stops i{font:400 11px var(--mono);font-style:normal;color:var(--mute);margin-right:6px}
+.stops i::before{content:"0"}
+.stops b{font-size:14px;font-weight:600}
+.stops p{margin:6px 0 0;color:var(--mute);font-size:13px;line-height:1.5;max-width:40ch}
+.setH{font:600 15px/1.3 var(--sans);margin:32px 0 12px}
+.setH small{display:block;font:400 12.5px/1.45 var(--sans);color:var(--mute);margin-top:2px}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.setup>section{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.setup h4{font:600 13.5px var(--sans);margin:0 0 6px}
+.setup dl{margin:0}
+.setup dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--rule2)}
+.setup dt{color:var(--mute);font-size:13px}
+.setup dd{margin:0;white-space:nowrap;font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.setup p{margin:8px 0 0;color:var(--mute);font-size:12.5px;line-height:1.5}
+footer{padding-block:18px 40px;font-size:12.5px;color:var(--mute);border-top:1px solid var(--rule)}
+footer p{margin:0;max-width:90ch}
+
+@media(max-width:1000px){
+  .work{grid-template-columns:minmax(0,1fr);padding-top:12px}
+  .stage{height:min(60vh,540px)}
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;border-top:1px solid var(--rule);padding:10px max(14px,2.5vw) calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px #17191b1f}
+  .bar .links{display:none}
+  body{padding-bottom:120px}
+  .panel .links-m{display:flex}
+}
+@media(min-width:1001px){.links-m{display:none!important}}
+/* подпись бесплатного Netlify (рамка внизу справа) не должна закрывать кнопку скачивания */
+@media(max-width:1000px){body:has(#nl-badge-frame) .bar{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}body:has(#nl-badge-frame){padding-bottom:180px}}
+@media(min-width:1001px){body:has(#nl-badge-frame) .bar{padding-bottom:58px}}
+@media(max-width:760px){
+  .top{grid-template-columns:minmax(0,1fr);gap:10px;padding-block:10px 8px}
+  .route{justify-self:stretch;max-width:none}
+  .route span{font-size:12.5px}
+  .route button{gap:5px}
+  .hint{display:none}
+  .look{bottom:54px}
+  .stops{grid-template-columns:minmax(0,1fr);gap:14px}
+}
+@media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}.row.keep{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.route i::before{content:"0"}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><h1>Литофания</h1><p>Фото → светящийся шар, панель или цилиндр → STL</p></div>
+  <nav aria-label="Шаги">
+    <ol class="route" id="route">
+      <li data-st="now"><button data-go="sPhoto"><i>1</i><span>Фото</span></button></li>
+      <li data-st="next"><button data-go="sShape"><i>2</i><span>Форма</span></button></li>
+      <li data-st="next"><button data-go="sSize"><i>3</i><span>Размер</span></button></li>
+      <li data-st="next"><button data-go="save"><i>4</i><span>Скачать</span></button></li>
+    </ol>
+  </nav>
+</header>
+
+<main class="work">
+  <div>
+    <section class="stage" aria-label="3D-превью модели">
+      <canvas id="view" tabindex="0" aria-label="3D-модель: тяните или стрелки ← → чтобы вращать"></canvas>
+      <div class="seg" role="group" aria-label="Вид">
+        <button id="vGlow" aria-pressed="true">Свет внутри</button>
+        <button id="vPlain" aria-pressed="false">Пластик</button>
+      </div>
+      <button class="fs" id="fs" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <div class="seg drag" role="group" aria-label="Что делает мышь" data-for="sphere ornament cylinder">
+        <button id="dView" aria-pressed="true">Крутить вид</button>
+        <button id="dPhoto" aria-pressed="false">Двигать фото</button>
+      </div>
+      <div class="look" role="group" aria-label="Повернуть к фото" data-for="sphere ornament cylinder">
+        <button id="lookPrev" aria-label="Повернуть к предыдущему фото"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="lookLab" title="Повернуть шар к фото">Фото 1</button>
+        <button id="lookNext" aria-label="Повернуть к следующему фото"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="hint" id="hint">Тяните или ведите двумя пальцами: вращение. Щипок, колесо: ближе</div>
+      <div id="busy">Строю модель…</div>
+    </section>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <aside class="panel">
+    <section class="sec" id="sPhoto">
+      <h2><i>1</i>Фото <small class="cnt" id="pCount"></small></h2>
+      <div class="photos" id="photos" role="group" aria-label="Фото">
+        <label class="add" id="drop"><input type="file" id="file" accept="image/*" multiple><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Добавить фото</span></label>
+      </div>
+      <div class="crop" id="cropWrap">
+        <div class="cropIn" id="cropIn"><img id="cropImg" alt="Кадр выбранного фото" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div id="cropBox"><i class="hd" aria-hidden="true"></i></div></div>
+      </div>
+      <div class="cropbar"><span class="meta" id="meta"></span><span class="cb"><button id="cropReset">Весь кадр</button><button id="photoDel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span id="delLab">Удалить фото</span></button></span></div>
+      <p class="note">Тяните рамку, чтобы выбрать кадр; угол рамки меняет размер. Красный крестик на миниатюре удаляет фото. До 4 фото, на шаре и цилиндре они встают по кругу.</p>
+      <div class="wedge" id="wedge" aria-hidden="true"></div>
+      <div class="wcap"><span>светлое: тонко, светит</span><span>тёмное: толсто</span></div>
+    </section>
+
+    <section class="sec" id="sShape">
+      <h2><i>2</i>Форма</h2>
+      <div class="lines" role="group" aria-label="Форма">
+        <button data-shape="sphere"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="15" r="11"/><path d="M11 26.5h10"/></svg></span><span><b>Шар-лампа</b><small>Стоит на столе, свет снизу</small></span></button>
+        <button data-shape="ornament"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="10"/><circle cx="16" cy="5.5" r="3"/><path d="M12 29h8"/></svg></span><span><b>Ёлочный шар</b><small>Петелька сверху, крышка снизу</small></span></button>
+        <button data-shape="flat"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="8" y="4" width="16" height="24" rx="1"/></svg></span><span><b>Плоская</b><small>Картина на окно или подставку</small></span></button>
+        <button data-shape="arcIn"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 9q12 9 24 0M4 23q12 9 24 0M4 9v14M28 9v14"/></svg></span><span><b>Дуга внутрь</b><small>Изогнута к вам, стоит сама</small></span></button>
+        <button data-shape="arcOut"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 13q12-9 24 0M4 27q12-9 24 0M4 13v14M28 13v14"/></svg></span><span><b>Дуга наружу</b><small>Выпуклая, как абажур</small></span></button>
+        <button data-shape="cylinder"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="7" rx="10" ry="3.5"/><path d="M6 7v18q10 7 20 0V7"/></svg></span><span><b>Цилиндр</b><small>Абажур на лампу или свечу</small></span></button>
+      </div>
+    </section>
+
+    <section class="sec" id="sSize">
+      <h2><i>3</i>Размер</h2>
+      <div class="row keep" data-for="sphere ornament cylinder">
+        <label><span id="dLab">Диаметр, мм</span><input type="number" id="diameter" min="20" max="300" step="1"></label>
+        <label>Радиус, мм<input type="number" id="radius" min="10" max="150" step="0.5"></label>
+      </div>
+      <div class="row keep" data-for="flat arcIn arcOut">
+        <label>Ширина, мм<input type="number" id="width" min="20" max="300" step="1"></label>
+        <label>Рамка, мм<input type="number" id="frame" min="0" max="20" step="0.5"></label>
+      </div>
+      <label data-for="cylinder">Поля сверху и снизу, мм<input type="number" id="frameC" min="0" max="20" step="0.5"></label>
+      <label data-for="cylinder" id="cylSpanBox"><span class="rl">Фото по кругу <output id="cylSpanO"></output></span><input type="range" id="cylSpan" min="60" max="360" step="10"></label>
+      <label data-for="arcIn arcOut"><span class="rl">Изгиб <output id="arcO"></output></span><input type="range" id="arc" min="20" max="300" step="5"></label>
+      <div class="row keep">
+        <label>Мин. стенка, мм<input type="number" id="tMin" min="0.4" max="3" step="0.1"></label>
+        <label>Макс. стенка, мм<input type="number" id="tMax" min="1" max="8" step="0.1"></label>
+      </div>
+      <div class="row keep" data-for="sphere ornament">
+        <label>Отверстие Ø, мм<input type="number" id="holeD" min="0" max="200" step="1"></label>
+        <label>Бортик, мм<input type="number" id="collar" min="0" max="20" step="0.5"></label>
+      </div>
+      <div class="row keep" data-for="sphere ornament">
+        <label class="check"><input type="checkbox" id="lid"> Крышка снизу</label>
+        <label id="gapBox">Зазор крышки, мм<input type="number" id="lidGap" min="0" max="0.8" step="0.05"></label>
+      </div>
+      <label data-for="ornament">Петелька для нитки<select id="loopD">
+        <option value="4">Маленькая: нитка, Ø4 мм</option>
+        <option value="6">Средняя: шнурок, крючок, Ø6 мм</option>
+        <option value="10">Под ленту, Ø10 мм</option>
+      </select></label>
+      <p class="note"><span data-for="sphere ornament">Отверстие под светодиод: свеча-таблетка Ø38 мм проходит в отверстие 40 мм. Крышка печатается отдельным файлом и защёлкивается лепестками. Если входит туго, увеличьте зазор.</span><span data-for="cylinder">Диаметр внутренний, под лампу.</span><span data-for="flat arcIn arcOut">Высота берётся по пропорциям фото; несколько фото встают в ряд.</span></p>
+      <div class="eco"><button id="eco">Экономнее</button><span id="ecoInfo"></span></div>
+    </section>
+
+    <details class="more">
+      <summary><span>Тонкая настройка<br><small>положение фото, контраст, качество</small></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="sub">
+        <div data-for="sphere ornament">
+          <h3>Как лечь фото</h3>
+          <div class="tabs" role="group" aria-label="Размещение">
+            <button id="mWin" aria-pressed="true">Окном</button>
+            <button id="mWrap" aria-pressed="false">Вокруг шара</button>
+          </div>
+          <p class="note" id="wrapNote" hidden>«Вокруг шара» работает с одним фото. Несколько фото встают по кругу вплотную, без зазоров, стыки плавно перетекают.</p>
+          <label id="spanBox"><span class="rl">Ширина окна <output id="spanO"></output></span><input type="range" id="span" min="30" max="170" step="5"></label>
+          <label><span class="rl">Сдвиг вверх/вниз <output id="vShiftO"></output></span><input type="range" id="vShift" min="-60" max="60" step="1"></label>
+        </div>
+        <label data-for="sphere ornament cylinder"><span class="rl">Поворот фото <output id="rotO"></output></span><input type="range" id="rot" min="-180" max="180" step="1"></label>
+        <label data-for="sphere ornament cylinder"><span class="rl">Яркость вне фото <output id="bgO"></output></span><input type="range" id="bg" min="0" max="1" step="0.05"></label>
+        <h3>Картинка</h3>
+        <label><span class="rl">Контраст <output id="contrastO"></output></span><input type="range" id="contrast" min="0.5" max="2" step="0.05"></label>
+        <label><span class="rl">Яркость <output id="brightnessO"></output></span><input type="range" id="brightness" min="-0.4" max="0.4" step="0.02"></label>
+        <label><span class="rl">Сглаживание <output id="smoothO"></output></span><input type="range" id="smooth" min="0" max="4" step="1"></label>
+        <label class="check"><input type="checkbox" id="invert"> Инвертировать (негатив)</label>
+        <h3>Расчёт толщины</h3>
+        <select id="curve" aria-label="Расчёт толщины">
+          <option value="light">По свету — полутона как на фото</option>
+          <option value="linear">Линейно — как в других генераторах</option>
+        </select>
+        <h3>Формат файла</h3>
+        <select id="fmt" aria-label="Формат файла">
+          <option value="3mf">3MF для Bambu Studio: настройки печати внутри</option>
+          <option value="stl">STL для любого слайсера</option>
+        </select>
+        <p class="note" id="fmtNote"></p>
+        <h3>Качество сетки</h3>
+        <select id="quality" aria-label="Качество сетки">
+          <option value="draft">Черновик — быстро, лёгкий файл</option>
+          <option value="normal">Нормальное</option>
+          <option value="high">Высокое — тяжёлый файл</option>
+        </select>
+      </div>
+    </details>
+    <div class="sec links-m links"><button data-act="sample">Пример картинки</button><button data-act="reset">Сбросить настройки</button></div>
+
+    <div class="bar">
+      <button class="go" id="save"><span id="goLab">Скачать STL</span><small id="goInfo"></small></button>
+      <button class="go2" id="saveLid" hidden>Скачать крышку</button>
+      <p id="msg" role="status"></p>
+      <div class="links"><button id="sample" data-act="sample">Пример картинки</button><button id="reset" data-act="reset">Сбросить настройки</button></div>
+    </div>
+  </aside>
+</main>
+
+<section class="print">
+  <h2>Печать в Bambu Studio</h2>
+  <ol class="stops">
+    <li><i>1</i><b>Открыть</b><p>3MF открывается двойным щелчком или через «Файл → Открыть проект». Настройки, крышка и блокировщик поддержек уже внутри: проверьте и нажмите «Нарезать». Если ваш принтер не A1, выберите его в «Принтер»: Bambu предложит перенести настройки. STL: «Файл → Импорт», настройки ниже.</p></li>
+    <li><i>2</i><b>Пресет</b><p>Белый PLA, сопло 0,4. В «Процесс» выберите «0.12mm Fine @BBL A1»: на шаре слой 0,2 даёт заметные ступеньки на свету.</p></li>
+    <li><i>3</i><b>Сплошная стенка</b><p>Литофания светит сквозь пластик, поэтому внутри не должно быть узора заполнения: только периметры и 100%.</p></li>
+    <li><i>4</i><b>Поддержки</b><p>Панели и цилиндр печатаются стоя, без поддержек. Шару нужны древовидные поддержки снаружи, а внутрь ставится блокировщик (ниже).</p></li>
+    <li><i>5</i><b>Крышка</b><p>Отдельной пластиной: фланцем вниз, лепестками вверх, без поддержек. Обычный пресет 0,20 подходит.</p></li>
+  </ol>
+
+  <h3 class="setH">Точные значения в Bambu Studio <small>в файле 3MF они уже выставлены; для STL задайте их сами во вкладках «Процесс» (включите «Расширенные»)</small></h3>
+  <div class="setup">
+    <section><h4>Качество</h4><dl>
+      <div><dt>Высота слоя</dt><dd>0,12 мм</dd></div>
+      <div><dt>Высота первого слоя</dt><dd>0,2 мм</dd></div>
+      <div><dt>Ширина линии</dt><dd>0,42</dd></div>
+      <div><dt>Шов</dt><dd>Сзади</dd></div>
+      <div><dt>Глажка</dt><dd>выкл.</dd></div>
+    </dl></section>
+    <section><h4>Прочность</h4><dl>
+      <div><dt>Контуры стенок</dt><dd>6</dd></div>
+      <div><dt>Обнаруживать тонкие стенки</dt><dd>вкл.</dd></div>
+      <div><dt>Плотность заполнения</dt><dd>100%</dd></div>
+      <div><dt>Верхние / нижние оболочки</dt><dd>любые</dd></div>
+    </dl><p>6 контуров по 0,45 мм закрывают стенку до 3 мм с обеих сторон, поэтому заполнение в фото почти не попадает.</p></section>
+    <section><h4>Скорость</h4><dl>
+      <div><dt>Внешняя стенка</dt><dd>60 мм/с</dd></div>
+      <div><dt>Внутренняя стенка</dt><dd>100 мм/с</dd></div>
+      <div><dt>Разреженное заполнение</dt><dd>100 мм/с</dd></div>
+    </dl><p>У A1 стол ездит вперёд-назад: высокий шар на стандартных 200–300 мм/с качается, и на фото появляются полосы.</p></section>
+    <section><h4>Поддержка</h4><dl>
+      <div><dt>Включить поддержку</dt><dd>только для шара</dd></div>
+      <div><dt>Тип</dt><dd>Дерево (авто)</dd></div>
+      <div><dt>Только от стола</dt><dd>вкл.</dd></div>
+      <div><dt>Порог угла</dt><dd>30°</dd></div>
+    </dl><p>Через отверстие слайсер тянет поддержки внутрь шара, а оттуда их не достать. В «Подготовке»: правый клик по шару → «Добавить блокировщик поддержки» → «Цилиндр», растяните его внутрь шара. Купол изнутри печатается сам.</p></section>
+    <section><h4>Другие</h4><dl>
+      <div><dt>Тип каймы</dt><dd>Внешняя</dd></div>
+      <div><dt>Ширина каймы</dt><dd>5 мм</dd></div>
+    </dl><p>Кайма держит на столе высокую панель и шар, который стоит на узком бортике.</p></section>
+    <section><h4>Проверка перед печатью</h4><p>Нажмите «Нарезать пластину» и пролистайте слои в «Предпросмотре»: на светлых местах должно быть 2 линии, на тёмных стенка сплошная, без сетки заполнения. Время для шара 80 мм около 4–6 часов.</p></section>
+  </div>
+</section>
+
+<footer>
+  <p>Модель строится прямо в браузере, фото никуда не отправляется. Идеи взяты из открытых генераторов литофаний:
+  <a href="https://github.com/muldjord/lithomaker">LithoMaker</a>, <a href="https://github.com/yomboprime/lithofun">Lithofun</a> и
+  <a href="https://github.com/colbrydi/Lithophane">Lithophane (Python)</a>. 3D-превью: <a href="https://threejs.org">three.js</a> (MIT).</p>
+</footer>
+</div>
+
+<script src="litho.js?v=20261216c"></script>
+<script src="bambu_a1.js?v=20261216c"></script>
+<script src="bambu3mf.js?v=20261216c"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const DEF = {shape:'sphere',diameter:100,width:120,frame:3,frameC:3,arc:120,cylSpan:180,tMin:0.8,tMax:3,holeD:40,collar:4,lid:false,lidGap:0.2,loopD:6,mode:'window',span:140,vShift:0,rot:0,bg:0.5,contrast:1,brightness:0,smooth:1,invert:false,curve:'light',quality:'normal',fmt:'3mf',view:'glow'};
+// pitch: шаг сетки шара по поверхности, мм (0,4 = ширина линии сопла); step/maxPts: панели и цилиндр
+const Q = {draft:{lon:360,lat:180,pitch:0.9,maxLon:480,step:0.45,maxPts:120000}, normal:{lon:600,lat:300,pitch:0.4,maxLon:1200,step:0.3,maxPts:300000}, high:{lon:900,lat:450,pitch:0.3,maxLon:1800,step:0.2,maxPts:700000}};
+const NAMES = {sphere:'shar',ornament:'elochnyi_shar',flat:'panel',arcIn:'duga_vnutr',arcOut:'duga_naruzh',cylinder:'cilindr'};
+const LINE = {sphere:'#f2a900',ornament:'#b98cff',flat:'#3d7bf0',arcIn:'#22a35a',arcOut:'#19b5c9',cylinder:'#e0559a'};
+const ROUND = ['sphere','ornament','cylinder'];
+let P = {...DEF};
+try { Object.assign(P, JSON.parse(localStorage.getItem('litho-v2') || '{}')); } catch (e) {}
+if (!Q[P.quality]) P.quality = 'normal';
+if (!NAMES[P.shape]) P.shape = 'sphere';
+const save = () => { try { localStorage.setItem('litho-v2', JSON.stringify(P)); } catch (e) {} };
+
+let photos = [], sel = 0, mesh = null, saved = false, dragging = false, dragMode = 'view';
+const nums = ['diameter','width','frame','frameC','tMin','tMax','holeD','collar','lidGap'];
+const ranges = {arc:v=>v+'°', cylSpan:v=>v+'°', span:v=>v+'°', vShift:v=>(v>0?'+':'')+v+'°', rot:v=>(v>0?'+':'')+v+'°', bg:v=>Math.round(v*100)+'%', contrast:v=>(+v).toFixed(2), brightness:v=>(v>0?'+':'')+(+v).toFixed(2), smooth:v=>v==0?'нет':v};
+const mm = (v) => v.toFixed(1).replace('.', ',');
+const round = () => ROUND.includes(P.shape);
+const sphereLike = () => P.shape === 'sphere' || P.shape === 'ornament';
+
+function fill() {
+  nums.forEach(k => $(k).value = P[k]);
+  $('radius').value = P.diameter / 2;
+  Object.keys(ranges).forEach(k => { $(k).value = P[k]; $(k + 'O').textContent = ranges[k](P[k]); });
+  $('invert').checked = P.invert; $('lid').checked = P.lid;
+  $('quality').value = P.quality; $('fmt').value = P.fmt; $('curve').value = P.curve; $('loopD').value = P.loopD;
+  document.querySelectorAll('[data-shape]').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === P.shape));
+  document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(P.shape));
+  $('dLab').textContent = P.shape === 'cylinder' ? 'Диаметр внутри, мм' : 'Диаметр, мм';
+  const wrapOk = photos.length <= 1;
+  $('mWrap').setAttribute('aria-pressed', P.mode === 'wrap' && wrapOk);
+  $('mWin').setAttribute('aria-pressed', !(P.mode === 'wrap' && wrapOk));
+  $('wrapNote').hidden = wrapOk || P.mode !== 'wrap';
+  $('spanBox').hidden = (P.mode === 'wrap' && wrapOk) || photos.length > 1;   // несколько фото заполняют шар целиком
+  $('cylSpanBox').hidden = P.shape !== 'cylinder' || photos.length > 1;
+  $('gapBox').hidden = !P.lid;
+  $('vGlow').setAttribute('aria-pressed', P.view === 'glow');
+  $('vPlain').setAttribute('aria-pressed', P.view !== 'glow');
+  if (!round()) dragMode = 'view';
+  $('dView').setAttribute('aria-pressed', dragMode === 'view');
+  $('dPhoto').setAttribute('aria-pressed', dragMode === 'photo');
+  $('hint').textContent = dragMode === 'photo' ? 'Тяните фото по шару; колесо или щипок меняет размер окна' : 'Тяните или ведите двумя пальцами: вращение. Щипок, колесо: ближе';
+  paint();
+}
+function paint() {
+  const w = $('wedge'); let h = '';
+  const L = Math.log(14);
+  for (let i = 0; i < 6; i++) {
+    const b = 1 - i / 5, g = Math.round(b * 255);
+    const t = P.curve === 'linear' ? P.tMax - b * (P.tMax - P.tMin)
+      : P.tMin + (P.tMax - P.tMin) * (-Math.log(1 / 14 + (13 / 14) * Math.pow(b, 2.2)) / L);
+    h += `<span style="background:rgb(${g},${g},${g});color:${b > 0.5 ? '#17191b' : '#f4f5f2'}">${mm(t)}</span>`;
+  }
+  w.innerHTML = h;
+  const done = [photos.length > 0, photos.length > 0, !!mesh, saved];
+  const now = done.indexOf(false);
+  document.querySelectorAll('#route li').forEach((li, i) => li.dataset.st = done[i] ? 'done' : i === now ? 'now' : 'next');
+  $('pCount').textContent = photos.length ? `${photos.length} из 4` : '';
+}
+
+// ---------- фото
+function toGray(source) {
+  const max = 1600, s = Math.min(1, max / Math.max(source.width, source.height));
+  const w = Math.max(1, Math.round(source.width * s)), h = Math.max(1, Math.round(source.height * s));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(source, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h).data, data = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) data[i] = (0.299 * px[i*4] + 0.587 * px[i*4+1] + 0.114 * px[i*4+2]) / 255;
+  return {full: {w, h, data}, url: c.toDataURL('image/jpeg', 0.85)};
+}
+function addPhoto(source, name, meta) {
+  if (photos.length >= 4) { msg('Можно до 4 фото.'); return; }
+  const g = toGray(source);
+  photos.push({name, meta, full: g.full, url: g.url, crop: {x: 0, y: 0, w: 1, h: 1}});
+  sel = photos.length - 1;
+  drawPhotos(); fill(); schedule();
+}
+function cropped(ph) {
+  const {w, h, data} = ph.full, c = ph.crop;
+  const x0 = Math.round(c.x * w), y0 = Math.round(c.y * h);
+  const cw = Math.min(w - x0, Math.max(8, Math.round(c.w * w))), ch = Math.min(h - y0, Math.max(8, Math.round(c.h * h)));
+  if (x0 === 0 && y0 === 0 && cw === w && ch === h) return ph.full;
+  const out = new Float32Array(cw * ch);
+  for (let y = 0; y < ch; y++) out.set(data.subarray((y0 + y) * w + x0, (y0 + y) * w + x0 + cw), y * cw);
+  return {w: cw, h: ch, data: out};
+}
+function drawPhotos() {
+  const box = $('photos'), add = $('drop');
+  box.querySelectorAll('.ph').forEach(b => b.remove());
+  photos.forEach((ph, i) => {
+    const w = document.createElement('div'); w.className = 'ph';
+    const b = document.createElement('button'); b.className = 'pick';
+    b.setAttribute('aria-pressed', i === sel); b.setAttribute('aria-label', 'Выбрать фото ' + (i + 1));
+    const im = document.createElement('img'); im.src = ph.url; im.alt = '';
+    const n = document.createElement('b'); n.textContent = i + 1;
+    b.append(im, n);
+    b.addEventListener('click', () => { sel = i; drawPhotos(); if (round() && renderer) lookAt(i); });
+    const x = document.createElement('button'); x.className = 'x';
+    x.setAttribute('aria-label', 'Удалить фото ' + (i + 1)); x.title = 'Удалить фото';
+    x.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+    x.addEventListener('click', () => delPhoto(i));
+    w.append(b, x);
+    box.insertBefore(w, add);
+  });
+  add.setAttribute('aria-disabled', photos.length >= 4);
+  try { lookLabel(); } catch (_) {}   // 3D-часть может быть ещё не готова
+  const ph = photos[sel];
+  $('cropWrap').hidden = !ph; $('photoDel').disabled = !ph; $('cropReset').disabled = !ph;
+  $('delLab').textContent = photos.length > 1 ? 'Удалить фото ' + (sel + 1) : 'Удалить фото';
+  if (!ph) { $('meta').textContent = ''; return; }
+  $('cropImg').src = ph.url;
+  $('meta').innerHTML = '<span><b></b></span> <span><b></b></span>';
+  const bs = $('meta').querySelectorAll('b'); bs[0].textContent = ph.meta[0]; bs[1].textContent = ph.meta[1];
+  placeCrop();
+}
+function placeCrop() {
+  const ph = photos[sel]; if (!ph) return;
+  const s = $('cropBox').style, c = ph.crop;
+  s.left = c.x * 100 + '%'; s.top = c.y * 100 + '%'; s.width = c.w * 100 + '%'; s.height = c.h * 100 + '%';
+}
+{ // рамка кадра: перетаскивание и угол
+  let st = null;
+  $('cropBox').addEventListener('pointerdown', e => {
+    const ph = photos[sel]; if (!ph) return;
+    e.preventDefault(); try { $('cropBox').setPointerCapture(e.pointerId); } catch (_) {}
+    st = {x: e.clientX, y: e.clientY, c: {...ph.crop}, rs: e.target.classList.contains('hd'), r: $('cropIn').getBoundingClientRect()};
+  });
+  $('cropBox').addEventListener('pointermove', e => {
+    if (!st) return;
+    const ph = photos[sel], dx = (e.clientX - st.x) / st.r.width, dy = (e.clientY - st.y) / st.r.height, c = {...st.c};
+    if (st.rs) { c.w = Math.min(1 - c.x, Math.max(0.1, c.w + dx)); c.h = Math.min(1 - c.y, Math.max(0.1, c.h + dy)); }
+    else { c.x = Math.min(1 - c.w, Math.max(0, c.x + dx)); c.y = Math.min(1 - c.h, Math.max(0, c.y + dy)); }
+    ph.crop = c; placeCrop(); dragging = true; schedule();
+  });
+  const end = () => { if (st) { st = null; dragging = false; schedule(); } };
+  $('cropBox').addEventListener('pointerup', end); $('cropBox').addEventListener('pointercancel', end);
+}
+$('cropReset').addEventListener('click', () => { if (!photos[sel]) return; photos[sel].crop = {x: 0, y: 0, w: 1, h: 1}; placeCrop(); schedule(); });
+$('photoDel').addEventListener('click', () => delPhoto(sel));
+function delPhoto(i) {
+  if (!photos[i]) return;
+  photos.splice(i, 1);
+  if (sel > i || sel >= photos.length) sel = Math.max(0, sel - 1);
+  drawPhotos(); fill();
+  if (!photos.length) { mesh = null; clearScene(); $('stats').textContent = ''; $('goInfo').textContent = ''; $('ecoInfo').textContent = ''; paint(); }
+  else schedule();
+  msg(photos.length ? 'Фото удалено.' : 'Фото удалено. Добавьте новое.');
+}
+
+function sampleImage() {
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 800); sky.addColorStop(0, '#f6f6f6'); sky.addColorStop(1, '#8a8a8a');
+  g.fillStyle = sky; g.fillRect(0, 0, 1200, 800);
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(900, 210, 110, 0, 7); g.fill();
+  g.fillStyle = '#c8c8c8'; g.beginPath(); g.arc(950, 200, 98, 0, 7); g.fill();
+  for (let i = 0; i < 70; i++) { g.fillStyle = '#fff'; g.fillRect((i * 337) % 1200, (i * 151) % 380, 5, 5); }
+  const hills = (pts, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, 800); pts.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(1200, 800); g.fill(); };
+  hills([[0,560],[170,360],[330,500],[520,280],[760,540],[950,400],[1200,600]], '#555');
+  hills([[0,690],[240,590],[460,690],[700,600],[980,700],[1200,640]], '#222');
+  g.fillStyle = '#f2f2f2'; g.beginPath(); g.moveTo(470,332); g.lineTo(520,280); g.lineTo(572,328); g.lineTo(540,318); g.lineTo(520,338); g.lineTo(496,322); g.fill();
+  g.fillStyle = '#1a1a1a'; g.font = '700 150px "Golos Text", sans-serif'; g.fillText('ЛИТО', 80, 210);
+  addPhoto(c, 'primer', ['пример', '1200 × 800 px']);
+}
+function loadFiles(list) {
+  for (const f of [...list].slice(0, 4 - photos.length)) {
+    if (!f.type.startsWith('image/')) { msg('Нужен файл-картинка (JPG, PNG).'); continue; }
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      const nm = f.name.replace(/\.[^.]+$/, '').replace(/[^\wа-яё-]+/gi, '_').slice(0, 40) || 'foto';
+      if (photos.length === 1 && photos[0].name === 'primer') { photos = []; sel = 0; }   // пример заменяется первым своим фото
+      addPhoto(im, nm, [im.naturalWidth + ' × ' + im.naturalHeight + ' px', (f.size / 1024).toFixed(0) + ' КБ']);
+      URL.revokeObjectURL(url); msg('');
+    };
+    im.onerror = () => msg('Не получилось открыть «' + f.name + '».');
+    im.src = url;
+  }
+  if (list.length > 4 - photos.length) msg('Можно до 4 фото, лишние не добавлены.');
+}
+
+function params() {
+  const p = {...P, ...Q[dragging ? 'draft' : P.quality]};
+  if (P.shape === 'cylinder') p.frame = P.frameC;
+  if (photos.length > 1 && p.mode === 'wrap') p.mode = 'window';
+  return p;
+}
+function msg(t) { $('msg').textContent = t; }
+
+// ---------- 3D
+const canvas = $('view');
+let renderer = null, scene, camera, group, rotX = 0.3, rotY = 0, dist = 2.6, size = 100, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let aim = null, spinN = 0;                       // куда плавно доворачиваем вид (кнопки «к фото»)
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// угол вида, при котором фото k смотрит на зрителя
+function photoAngle(k) {
+  const n = Math.max(1, photos.length), r = (P.rot || 0) * Math.PI / 180;
+  return -(r + k * 2 * Math.PI / n);
+}
+function nearestPhoto() {
+  const n = Math.max(1, photos.length); let best = 0, bd = 9;
+  for (let k = 0; k < n; k++) {
+    let d = ((rotY - photoAngle(k)) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+    if (Math.abs(d) < bd) { bd = Math.abs(d); best = k; }
+  }
+  return {k: best, d: bd};
+}
+function lookAt(k) {
+  const n = Math.max(1, photos.length); k = ((k % n) + n) % n;
+  let t = photoAngle(k), d = ((t - rotY) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+  auto = false; aim = {y: rotY + d, x: 0.12};
+  if (calm) { rotY = aim.y; rotX = aim.x; aim = null; draw(); }
+  lookLabel();
+}
+function lookStep(s) {
+  const n = photos.length;
+  if (n > 1) { const {k, d} = nearestPhoto(); lookAt(d < 0.2 ? k + s : (s > 0 ? k + 1 : k)); return; }
+  auto = false; aim = {y: (aim ? aim.y : rotY) - s * Math.PI / 2, x: 0.12};   // одно фото: шаг 90°
+  if (calm) { rotY = aim.y; rotX = aim.x; aim = null; draw(); }
+}
+function lookLabel() {
+  const el = $('lookLab'); if (!el) return;
+  const n = photos.length, y = aim ? aim.y : rotY;
+  if (!n) { el.textContent = 'Нет фото'; el.classList.remove('on'); return; }
+  const keep = rotY; rotY = y; const {k, d} = nearestPhoto(); rotY = keep;
+  const on = d < 0.2;
+  el.textContent = on ? (n > 1 ? `Фото ${k + 1} из ${n}` : 'Фото спереди') : (n > 1 ? 'К фото ' + (k + 1) : 'К фото');
+  el.classList.toggle('on', on);
+}
+function movePhoto(dx, dy) {
+  const k = P.shape === 'cylinder' ? 0.5 : 0.35;
+  P.rot = ((Math.round(P.rot + dx * k) + 540) % 360) - 180;
+  if (sphereLike()) P.vShift = Math.max(-60, Math.min(60, Math.round(P.vShift - dy * 0.3)));
+  ['rot', 'vShift'].forEach(k => { $(k).value = P[k]; $(k + 'O').textContent = ranges[k](P[k]); });
+  schedule();
+}
+function init3d() {
+  if (!window.THREE) { msg('3D-превью не загрузилось (нет интернета?), но STL скачать можно.'); return; }
+  renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setClearColor(0x1e2023);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 1, 10000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x303236, 0.7));
+  const d = new THREE.DirectionalLight(0xffffff, 0.8); d.position.set(1, 1.2, 1.5); scene.add(d);
+  group = new THREE.Group(); scene.add(group);
+  const ro = new ResizeObserver(draw); ro.observe(canvas);
+  const pts = new Map(); let pinch = 0;
+  canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); auto = false; aim = null; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} if (dragMode === 'photo') dragging = true; });
+  canvas.addEventListener('pointermove', e => {
+    const prev = pts.get(e.pointerId); if (!prev) return;
+    const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2) {                                   // щипок
+      const [a, b] = [...pts.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) scaleBy(pinch / dd);
+      pinch = dd; return;
+    }
+    if (dragMode === 'photo') { movePhoto(dx, dy); return; }
+    rotY += dx * 0.008; rotX = Math.max(-1.2, Math.min(1.4, rotX + dy * 0.008)); draw(); lookLabel();
+  });
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size && dragging) { dragging = false; save(); schedule(); } };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  // колесо мыши и щипок на тачпаде (ctrlKey) приближают; два пальца по тачпаду вращают
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const mouse = e.deltaMode !== 0 || (e.deltaX === 0 && e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0 && Math.abs(e.deltaY) >= 50);
+    if (e.ctrlKey || mouse) {
+      scaleBy(1 + (e.ctrlKey ? e.deltaY * 0.01 : e.deltaY * 0.001));
+      if (dragMode === 'photo') { clearTimeout(wheelT); dragging = true; wheelT = setTimeout(() => { dragging = false; save(); schedule(); }, 400); }
+      return;
+    }
+    auto = false; aim = null;
+    if (dragMode === 'photo') { dragging = true; movePhoto(-e.deltaX, -e.deltaY); clearTimeout(wheelT); wheelT = setTimeout(() => { dragging = false; save(); schedule(); }, 400); return; }
+    rotY -= e.deltaX * 0.006; rotX = Math.max(-1.2, Math.min(1.4, rotX - e.deltaY * 0.006)); draw(); lookLabel();
+  }, {passive: false});
+  canvas.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); if (round()) lookStep(e.key === 'ArrowRight' ? 1 : -1); else { auto = false; rotY += e.key === 'ArrowRight' ? 0.3 : -0.3; draw(); } }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); auto = false; rotX = Math.max(-1.2, Math.min(1.4, rotX + (e.key === 'ArrowDown' ? 0.2 : -0.2))); draw(); }
+    else if (e.key === '+' || e.key === '=' || e.key === '-') { e.preventDefault(); scaleBy(e.key === '-' ? 1.1 : 0.9); }
+  });
+  const spin = (ts) => {
+    if (aim) {
+      rotY += (aim.y - rotY) * 0.14; rotX += (aim.x - rotX) * 0.14;
+      if (Math.abs(aim.y - rotY) < 0.002 && Math.abs(aim.x - rotX) < 0.002) { rotY = aim.y; rotX = aim.x; aim = null; lookLabel(); }
+      draw();
+    } else if (auto) {
+      if (round()) { rotY += 0.004; if (++spinN % 20 === 0) lookLabel(); }
+      else rotY = 0.55 * Math.sin(ts / 2200);
+      draw();
+    }
+    requestAnimationFrame(spin);
+  };
+  requestAnimationFrame(spin);
+}
+let wheelT = 0;
+function scaleBy(f) {
+  if (dragMode !== 'photo') { dist = Math.max(1.2, Math.min(6, dist * f)); draw(); return; }
+  const k = P.shape === 'cylinder' ? 'cylSpan' : 'span', el = $(k);
+  P[k] = Math.max(+el.min, Math.min(+el.max, Math.round(P[k] / f / 5) * 5 || P[k]));
+  if (P.shape !== 'cylinder' && P.mode === 'wrap') P.mode = 'window';
+  el.value = P[k]; $(k + 'O').textContent = ranges[k](P[k]); fill(); schedule();
+}
+function draw() {
+  if (!renderer) return;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  if (canvas.width !== Math.round(w * renderer.getPixelRatio())) renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  camera.position.set(0, size * 0.15, size * dist); camera.lookAt(0, 0, 0);
+  group.rotation.set(rotX, rotY, 0);
+  renderer.render(scene, camera);
+}
+function clearScene() {
+  if (!renderer) return;
+  group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  group.clear(); draw();
+}
+function geom(m) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(m.pos.slice(), 3));
+  geo.setIndex(new THREE.BufferAttribute(m.idx, 1));
+  geo.computeVertexNormals();
+  return geo;
+}
+function showMesh(m) {
+  if (!renderer) return;
+  clearScene();
+  const geo = geom(m);
+  let mat;
+  if (P.view === 'glow') {
+    // доля света exp(−k·Δt), на экран — с гаммой 2.2, как фото
+    const k = Math.log(m.info.range || 14) / (m.info.tMax - m.info.tMin), col = new Float32Array(m.thick.length * 3);
+    for (let i = 0; i < m.thick.length; i++) {
+      const tr = Math.exp(-k * Math.max(0, m.thick[i] - m.info.tMin) / 2.2);
+      col[i*3] = tr; col[i*3+1] = 0.88 * tr; col[i*3+2] = 0.68 * tr;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    mat = new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide});
+  } else {
+    mat = new THREE.MeshStandardMaterial({color: 0xf1eee8, roughness: 0.55, metalness: 0});
+  }
+  const [sx, sy, sz] = m.info.size;
+  size = Math.max(sx, sy, sz);
+  const holder = new THREE.Group();
+  holder.rotation.x = -Math.PI / 2;
+  const obj = new THREE.Mesh(geo, mat); obj.position.z = -sz / 2; holder.add(obj);
+  let low = -sz / 2;
+  if (m.lid) {                                    // крышка чуть ниже шара, как в разобранном виде
+    const lg = geom(m.lid), lm = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({color: 0xdad6ce, roughness: 0.6}));
+    const lh = m.lid.info.size[2];
+    lm.position.z = -sz / 2 - lh - size * 0.08; holder.add(lm);
+    low = lm.position.z;
+  }
+  group.add(holder);
+  const grid = new THREE.GridHelper(size * 2.4, 24, 0x4a4d52, 0x2c2e32);
+  grid.position.y = low - 0.2; group.add(grid);
+  draw();
+}
+function stats(m) {
+  const info = m.info;
+  const f = (v) => typeof v === 'number' ? mm(v) + ' мм' : v;
+  const s = [['Габариты', info.size.map(v => v.toFixed(0)).join(' × ') + ' мм'], ...info.extra.map(([a, b]) => [a, f(b)]),
+    ['Пластик', `≈ ${Math.round(info.grams)} г PLA` + (m.lid ? ` + крышка ${Math.round(m.lid.info.grams)} г` : '')],
+    ['Файл', fileLine(m)]];
+  if (info.step) s.push(['Шаг сетки', info.step.toFixed(2).replace('.', ',') + ' мм']);
+  $('stats').innerHTML = s.map(() => '<div><span></span><b></b></div>').join('');
+  $('stats').querySelectorAll('div').forEach((d, i) => { d.children[0].textContent = s[i][0]; d.children[1].textContent = s[i][1]; });
+  const is3 = P.fmt === '3mf';
+  $('goInfo').textContent = `${Math.round(info.grams + (is3 && m.lid ? m.lid.info.grams : 0))} г · ≈ ${mm(fileMB(m))} МБ`;
+  $('goLab').textContent = is3 ? 'Скачать для Bambu' : (m.lid ? 'Скачать шар' : 'Скачать STL');
+  $('saveLid').hidden = is3 || !m.lid;
+  $('fmtNote').textContent = is3
+    ? 'Один файл: ' + (m.lid ? 'шар и крышка на одной пластине, ' : '') + (sphereLike() ? 'блокировщик поддержек внутри шара, ' : '') + 'настройки Bambu Lab A1 0,4 + PLA Basic: слой 0,12, 6 стенок, 100%, 60/100 мм/с. Сжат примерно в 6 раз легче STL.'
+    : 'STL без настроек: их придётся выставить в слайсере вручную (см. ниже).';
+}
+// 3MF: индексированные вершины + сжатие, около 9 байт на треугольник
+const triBytes3mf = 9;
+function fileMB(m) {
+  const t = m.info.tris + (m.lid ? m.lid.info.tris : 0);
+  return P.fmt === '3mf' ? (t * triBytes3mf + 40000) / 1e6 : m.info.bytes / 1e6;
+}
+function fileLine(m) {
+  const t = Math.round(m.info.tris / 1000) + ' тыс. треуг.';
+  return P.fmt === '3mf' ? `${t}, 3MF ≈ ${mm(fileMB(m))} МБ (STL был бы ${mm(m.info.bytes / 1e6)})` : `${t}, STL ${mm(m.info.bytes / 1e6)} МБ`;
+}
+
+let timer = 0;
+function schedule() { clearTimeout(timer); timer = setTimeout(update, dragging ? 40 : 160); }
+function update() {
+  if (!photos.length) return;
+  saved = false;
+  try { mesh = LithoCore.build(photos.map(cropped), params()); showMesh(mesh); stats(mesh); msg(''); }
+  catch (e) { mesh = null; $('goInfo').textContent = ''; msg(e.message); }
+  paint();
+}
+
+// ---------- события
+nums.forEach(k => $(k).addEventListener('input', () => {
+  const v = parseFloat($(k).value); if (!isFinite(v)) return;
+  P[k] = v; if (k === 'diameter') $('radius').value = v / 2;
+  save(); paint(); schedule();
+}));
+$('radius').addEventListener('input', () => {
+  const v = parseFloat($('radius').value); if (!isFinite(v)) return;
+  P.diameter = v * 2; $('diameter').value = P.diameter; save(); schedule();
+});
+Object.keys(ranges).forEach(k => $(k).addEventListener('input', () => {
+  P[k] = parseFloat($(k).value); $(k + 'O').textContent = ranges[k](P[k]); save(); schedule();
+}));
+document.querySelectorAll('[data-shape]').forEach(b => b.addEventListener('click', () => {
+  const was = P.shape; P.shape = b.dataset.shape;
+  if (P.shape === 'cylinder' && P.diameter > 150) P.diameter = 80;
+  if (P.shape === 'ornament' && was !== 'ornament') { P.lid = true; if (P.diameter > 90) P.diameter = 80; }
+  fill(); save(); schedule();
+}));
+$('invert').addEventListener('change', () => { P.invert = $('invert').checked; save(); schedule(); });
+$('lid').addEventListener('change', () => { P.lid = $('lid').checked; if (P.lid && !P.holeD) P.holeD = 40; fill(); save(); schedule(); });
+$('loopD').addEventListener('change', () => { P.loopD = +$('loopD').value; save(); schedule(); });
+$('fmt').addEventListener('change', () => { P.fmt = $('fmt').value; save(); if (mesh) stats(mesh); });
+$('quality').addEventListener('change', () => { P.quality = $('quality').value; save(); schedule(); });
+$('curve').addEventListener('change', () => { P.curve = $('curve').value; save(); paint(); schedule(); });
+$('mWrap').addEventListener('click', () => { P.mode = 'wrap'; fill(); save(); schedule(); });
+$('mWin').addEventListener('click', () => { P.mode = 'window'; fill(); save(); schedule(); });
+$('vGlow').addEventListener('click', () => { P.view = 'glow'; fill(); save(); if (mesh) showMesh(mesh); });
+$('vPlain').addEventListener('click', () => { P.view = 'plain'; fill(); save(); if (mesh) showMesh(mesh); });
+$('dView').addEventListener('click', () => { dragMode = 'view'; fill(); });
+$('lookPrev').addEventListener('click', () => lookStep(-1));
+$('lookNext').addEventListener('click', () => lookStep(1));
+$('lookLab').addEventListener('click', () => { const {k} = nearestPhoto(); lookAt(k); });
+$('dPhoto').addEventListener('click', () => { dragMode = 'photo'; auto = false; rotX = 0.15; rotY = 0; if (P.mode === 'wrap' && sphereLike()) P.mode = 'window'; fill(); schedule(); });
+$('eco').addEventListener('click', () => {
+  const before = mesh ? Math.round(mesh.info.grams) : null;
+  P.tMax = Math.min(P.tMax, 2.4); P.bg = 1;
+  if (sphereLike() && P.mode === 'wrap') { P.mode = 'window'; P.span = Math.min(P.span, 140); }
+  if (P.shape === 'cylinder') P.cylSpan = Math.min(P.cylSpan, 240);
+  fill(); save(); update();
+  if (before && mesh) $('ecoInfo').innerHTML = `Было ≈ ${before} г, стало ≈ <b>${Math.round(mesh.info.grams)} г</b>`;
+});
+document.querySelectorAll('[data-act=sample]').forEach(b => b.addEventListener('click', () => { if (photos.length >= 4) photos.pop(); sampleImage(); }));
+document.querySelectorAll('[data-act=reset]').forEach(b => b.addEventListener('click', () => { P = {...DEF}; save(); fill(); schedule(); }));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const t = $(b.dataset.go);
+  if (b.dataset.go === 'save') { t.focus(); return; }
+  t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+}));
+$('fs').addEventListener('click', async () => {
+  try { document.fullscreenElement ? await document.exitFullscreen() : await document.querySelector('.stage').requestFullscreen(); }
+  catch (e) { msg('Полноэкранный режим здесь недоступен.'); }
+});
+$('file').addEventListener('change', e => { loadFiles(e.target.files); e.target.value = ''; });
+const drop = $('sPhoto'), addT = $('drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); addT.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => addT.classList.remove('over')));
+drop.addEventListener('drop', e => { e.preventDefault(); loadFiles(e.dataTransfer.files); });
+
+const dlP = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function download(which) {
+  if (!photos.length) return;
+  clearTimeout(timer); dragging = false;
+  const btn = which === 'lid' ? $('saveLid') : $('save');
+  btn.disabled = true; $('busy').style.display = 'grid'; msg('');
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    if (!mesh) update();
+    if (!mesh) throw new Error($('msg').textContent || 'Модель не построена');
+    const part = which === 'lid' ? mesh.lid : mesh;
+    if (!part) throw new Error('Крышка выключена');
+    const dim = round() ? 'D' + P.diameter : 'W' + P.width;
+    const nm = photos.length > 1 ? photos.length + 'foto' : photos[0].name;
+    const base = `litofania_${NAMES[P.shape]}_${nm}_${dim}`;
+    let name, blob;
+    if (P.fmt === '3mf' && which !== 'lid' && window.Bambu3MF) {
+      const sph = sphereLike();
+      const objs = [{name: base, mesh, support: sph,
+        blocker: sph ? {r: P.diameter / 2 + 5, z0: mesh.info.zc + 2, z1: mesh.info.size[2] + 3} : null}];
+      if (mesh.lid) objs.push({name: base + '_kryshka', mesh: mesh.lid, support: false});
+      blob = await Bambu3MF.build(objs, {title: base});
+      name = base + '.3mf';
+    } else {
+      const stl = LithoCore.toSTL(part, 'lithophane ' + P.shape + (which === 'lid' ? ' lid' : ''));
+      name = which === 'lid' ? `litofania_${NAMES[P.shape]}_D${P.diameter}_kryshka.stl` : base + '.stl';
+      blob = new Blob([stl], {type: 'model/stl'});
+    }
+    const dl = window.claude ? await dlP : null;
+    if (dl) {
+      try { await dl.save({filename: name, data: blob}); msg('Готово: ' + name); saved = true; }
+      catch (e) { msg(e && e.code === 'declined' ? 'Сохранение отменено.' : 'Не удалось сохранить: ' + ((e && e.message) || e)); }
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      msg('Скачивается: ' + name); saved = true;
+    }
+  } catch (e) { msg(e.message); }
+  btn.disabled = false; $('busy').style.display = 'none'; paint();
+}
+$('save').addEventListener('click', () => download('ball'));
+$('saveLid').addEventListener('click', () => download('lid'));
+
+fill();
+init3d();
+drawPhotos();
+sampleImage();
+}
+</script>
+</body>
+</html>
