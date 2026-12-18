@@ -51,3 +51,21 @@ Workflow `.github/workflows/deploy.yml` выкладывает папку `site/
 ## Откуда идеи
 
 Открытые генераторы литофаний: [LithoMaker](https://github.com/muldjord/lithomaker), [Lithofun](https://github.com/yomboprime/lithofun), [Lithophane (Python)](https://github.com/colbrydi/Lithophane). 3D-превью: [three.js](https://threejs.org) (MIT).
+
+## Заказы в Telegram (папка `crm/`)
+
+Кнопка «Оформить заказ» отправляет контакты, фото и готовый файл 3MF мастеру в Telegram.
+Принимает их маленький сервер на Cloudflare Pages: `crm/worker.js`, адрес https://litofaniya-orders.pages.dev.
+Под сообщением о заказе есть кнопки статуса: принят, в печати, готов, отдан, отказ. Нажатие меняет строку «Статус:».
+
+Подключить своего бота (один раз):
+
+```bash
+bash crm/setup.sh
+```
+
+Скрипт спросит токен от @BotFather, попросит написать боту, сохранит секреты в Cloudflare и включит кнопки.
+Пока бот не подключён, сайт показывает вместо заказа кнопку скачивания.
+
+Проверка на своём компьютере: `cd crm && npx wrangler pages dev` с файлом `crm/.dev.vars` (в git не попадает),
+затем в консоли браузера `localStorage.setItem('litho-order-api','http://127.0.0.1:8788')`.

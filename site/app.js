@@ -586,7 +586,8 @@ function stats(m) {
   $('stats').innerHTML = s.map(() => '<div><span></span><b></b></div>').join('');
   $('stats').querySelectorAll('div').forEach((d, i) => { d.children[0].textContent = s[i][0]; d.children[1].textContent = s[i][1]; });
   const is3 = P.fmt === '3mf';
-  $('saveLid').hidden = is3 || !m.lid;
+  $('saveLid').hidden = !m.lid;
+  $('fmtLab').textContent = is3 ? '3MF для Bambu' : 'STL';
   $('fmtNote').textContent = is3
     ? 'Один файл на весь заказ: шары, крышки, цвета и блокировщик поддержек, разложено по пластинам A1. Настройки Bambu Lab A1 0,4 + PLA Basic: слой 0,12, 6 стенок, 100%, 60/100 мм/с.'
     : 'STL без настроек и без цветов, только этот шар: настройки придётся выставить в слайсере вручную (см. ниже).';
@@ -594,8 +595,7 @@ function stats(m) {
 }
 function goLabel() {
   const n = items.filter(it => it.photos.length).reduce((s, it) => s + it.qty, 0);
-  const is3 = P.fmt === '3mf';
-  $('goLab').textContent = !is3 ? (mesh && mesh.lid ? 'Скачать шар (STL)' : 'Скачать STL') : n > 1 ? `Скачать заказ: ${n} шт.` : 'Скачать для Bambu';
+  $('goLab').textContent = orderReady ? (n > 1 ? `Оформить заказ: ${n} шт.` : 'Оформить заказ') : (n > 1 ? `Скачать заказ: ${n} шт.` : 'Скачать для Bambu');
 }
 const triBytes3mf = 9;
 function fileMB(m) { const t = m.info.tris + (m.lid ? m.lid.info.tris : 0); return P.fmt === '3mf' ? (t * triBytes3mf + 40000) / 1e6 : m.info.bytes / 1e6; }
@@ -985,14 +985,8 @@ async function deliver(name, blob) {
     msg('Скачивается: ' + name); saved = true;
   }
 }
-async function download(which) {
-  if (!photos.length && !items.some(it => it.photos.length)) return;
-  clearTimeout(timer); dragging = false;
-  const btn = which === 'lid' ? $('saveLid') : $('save');
-  btn.disabled = true; $('busy').style.display = 'grid'; msg('');
-  await new Promise(r => setTimeout(r, 30));
-  try {
-    if (P.fmt === '3mf' && which !== 'lid' && window.Bambu3MF) {
+// весь заказ одним 3MF: шары, крышки, цвета, пластины
+async function buildOrderFile() {
       const ids = globalFilaments(), objs = [];
       if (ids.length > 16) throw new Error('В одном файле Bambu до 16 цветов.');
       for (let i = 0; i < items.length; i++) {
@@ -1014,8 +1008,18 @@ async function download(which) {
       const filaments = ids.map(id => ({hex: Paint.byId[id].hex, name: 'Bambu PLA Basic ' + Paint.byId[id].en}));
       const pcs = items.filter(it => it.photos.length).reduce((s, it) => s + it.qty, 0);
       const title = pcs > 1 ? `litofania_zakaz_${pcs}sht` : `litofania_${NAMES[P.shape]}_${ROUND.includes(P.shape) ? 'D' + P.diameter : 'W' + P.width}`;
-      const blob = await Bambu3MF.build(objs, {title, filaments});
-      await deliver(title + '.3mf', blob);
+      return {blob: await Bambu3MF.build(objs, {title, filaments}), name: title + '.3mf'};
+}
+async function download(which) {
+  if (!photos.length && !items.some(it => it.photos.length)) return;
+  clearTimeout(timer); dragging = false;
+  const btn = which === 'lid' ? $('saveLid') : $('save');
+  btn.disabled = true; $('busy').style.display = 'grid'; msg('');
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    if (P.fmt === '3mf' && which !== 'lid' && window.Bambu3MF) {
+      const f = await buildOrderFile();
+      await deliver(f.name, f.blob);
     } else {
       if (!mesh) update();
       if (!mesh) throw new Error($('msg').textContent || 'Модель не построена');
@@ -1030,6 +1034,83 @@ async function download(which) {
   btn.disabled = false; $('busy').style.display = 'none'; paintRoute();
 }
 $('save').addEventListener('click', () => download('ball'));
+
+// ---------- заказ: контакты, фото и файл уходят мастеру в Telegram
+const ORDER_API = localStorage.getItem('litho-order-api') || 'https://litofaniya-orders.pages.dev';   // для проверки на своём компьютере
+let orderReady = false, sending = false;
+fetch(ORDER_API + '/health').then(r => r.json()).then(d => { orderReady = !!d.ready; orderUI(); }).catch(() => orderUI());
+function orderUI() {
+  $('orderOff').hidden = orderReady;
+  $('oSend').disabled = !orderReady;
+  goLabel();
+}
+try { const c = JSON.parse(localStorage.getItem('litho-contact') || '{}'); ['oName', 'oPhone', 'oVia', 'oCity'].forEach(k => { if (c[k]) $(k).value = c[k]; }); } catch (e) {}
+$('orderGo').addEventListener('click', () => {
+  if (!orderReady) { download('ball'); return; }
+  const f = $('orderForm');
+  f.scrollIntoView({behavior: calm ? 'auto' : 'smooth', block: 'start'});
+  const empty = ['oName', 'oPhone'].find(k => !$(k).value.trim());
+  setTimeout(() => $(empty || 'oSend').focus({preventScroll: true}), calm ? 0 : 450);
+});
+$('orderForm').addEventListener('submit', (e) => { e.preventDefault(); sendOrder(); });
+function oMsg(t, cls) { const el = $('oMsg'); el.textContent = t; el.className = cls || ''; }
+function post(path, body, type, onProgress) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('POST', ORDER_API + path);
+    if (type) x.setRequestHeader('content-type', type);
+    if (onProgress) x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => { let d = {}; try { d = JSON.parse(x.responseText); } catch (_) {} if (x.status < 300 && d.ok) res(d); else rej(new Error(d.error || 'Сервер ответил ' + x.status)); };
+    x.onerror = () => rej(new Error('Нет связи с сервером. Проверьте интернет.'));
+    x.send(body);
+  });
+}
+async function sendOrder() {
+  if (sending) return;
+  const list = items.filter(it => it.photos.length);
+  if (!list.length) { oMsg('Добавьте фото, чтобы было что печатать.', 'err'); return; }
+  const name = $('oName').value.trim(), phone = $('oPhone').value.trim();
+  $('oName').setAttribute('aria-invalid', !name); $('oPhone').setAttribute('aria-invalid', phone.replace(/\D/g, '').length < 6);
+  if (!name || phone.replace(/\D/g, '').length < 6) { oMsg('Укажите имя и телефон.', 'err'); ($(!name ? 'oName' : 'oPhone')).focus(); return; }
+  if (!$('oAgree').checked) { oMsg('Отметьте согласие: без него мы не можем получить фото.', 'err'); $('oAgree').focus(); return; }
+  try { localStorage.setItem('litho-contact', JSON.stringify({oName: name, oPhone: phone, oVia: $('oVia').value, oCity: $('oCity').value})); } catch (e) {}
+  sending = true; $('oSend').disabled = true; $('orderGo').disabled = true; oMsg('');
+  const busy = $('busy'), say = (t) => { busy.textContent = t; oMsg(t); };
+  busy.style.display = 'grid'; clearTimeout(timer); dragging = false;
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    const f = await buildOrderFile();
+    const q = quoteFor(items), T0 = q.total, ids = globalFilaments(), money = Price.money;
+    const meta = {
+      name, phone, via: $('oVia').value, city: $('oCity').value.trim(), note: $('oNote').value.trim(), site: $('oSite').value,
+      items: items.map((it, i) => it.photos.length ? {
+        title: `${TITLES[it.P.shape]} ${ROUND.includes(it.P.shape) ? 'Ø' + it.P.diameter + ' мм' : it.P.width + ' мм'}`,
+        qty: it.qty, price: q.per[i] && q.per[i].one ? money(q.per[i].one) : '',
+        photos: it.photos.length + ' фото',
+        colors: [...new Set(it.paint.slots)].map(id => (Paint.byId[id] || Paint.CAT[0]).ru.toLowerCase()).join(', '),
+        light: it.P.shape === 'ornament' ? (it.P.light === 'garland' ? 'гирлянда внутри' : 'свеча-таблетка') : '',
+      } : null).filter(Boolean),
+      total: {cost: money(T0.cost), grams: Math.round(T0.g + T0.purge) + ' г пластика', time: 'печать ≈ ' + Price.hm(T0.min),
+        plates: T0.plates > 1 ? T0.plates + ' пластины' : '', garlands: T0.garlands ? `гирлянда ${PS.garlandLen} м × ${T0.garlands}` : ''},
+      filaments: ids.map((id, k) => `${k + 1} ${(Paint.byId[id] || Paint.CAT[0]).ru.toLowerCase()}`).join(', '),
+    };
+    say('Отправляю заказ…');
+    const r = await post('/order', JSON.stringify(meta), 'application/json');
+    if (!r.ticket) throw new Error('Не удалось отправить.');
+    const t = encodeURIComponent(r.ticket);
+    let n = 0, total = list.reduce((s, it) => s + it.photos.length, 0);
+    for (let i = 0; i < items.length; i++) for (let k = 0; k < items[i].photos.length; k++) {
+      say(`Отправляю фото ${++n} из ${total}…`);
+      const b = await (await fetch(items[i].photos[k].url)).blob();
+      await post(`/order/photo?t=${t}&c=${encodeURIComponent(`шар ${i + 1}, фото ${k + 1}`)}`, b, 'image/jpeg');
+    }
+    await post(`/order/file?t=${t}&name=${encodeURIComponent(f.name)}`, f.blob, 'application/octet-stream',
+      (p) => say(`Отправляю файл: ${Math.round(p * 100)}%`));
+    oMsg(`Заказ № ${r.number} отправлен. Мастер свяжется с вами (${$('oVia').value}) и подтвердит цену.`, 'ok');
+    msg(`Заказ № ${r.number} отправлен.`); saved = true;
+  } catch (e) { oMsg(e.message || String(e), 'err'); }
+  busy.style.display = 'none'; busy.textContent = 'Строю модель…';
+  sending = false; $('oSend').disabled = !orderReady; $('orderGo').disabled = false; paintRoute();
+}
 $('saveLid').addEventListener('click', () => download('lid'));
 
 // ---------- старт

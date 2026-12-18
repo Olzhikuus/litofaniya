@@ -315,7 +315,21 @@ details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weigh
 .prices em{font-style:normal;font-size:11.5px;color:var(--mute)}
 .linkbtn{justify-self:start;background:none;border:0;padding:0;font-size:12.5px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:28px}
 .route{grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px}
-.lightpick{margin-top:12px}.lightpick .rl{margin-bottom:4px}
+.lightpick{margin-top:12px}
+.oform{margin-top:14px;padding-top:12px;border-top:2px solid var(--ink)}
+.oform h3{font:600 14px var(--sans);margin:0 0 8px}
+.oform .row{margin-top:8px}.oform>label{margin-top:8px}
+.oform input:not([type=checkbox]),.oform textarea{display:block;width:100%;font-size:14px;color:var(--ink);background:var(--field);border:1px solid #cdd1ca;border-radius:6px;padding:0 10px;min-height:36px;margin-top:4px;font-family:inherit}
+.oform textarea{padding:8px 10px;resize:vertical;min-height:58px}
+.oform input:focus-visible,.oform textarea:focus-visible{outline:0;border-color:var(--mark);box-shadow:0 0 0 3px #c63b1d26}
+.oform input[aria-invalid=true]{border-color:var(--mark)}
+.oform .go{margin-top:10px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+#oMsg{font-size:13px;margin:8px 0 0}#oMsg:empty{display:none}
+#oMsg.ok{padding:10px 12px;border-left:3px solid #2f7d4a;background:#2f7d4a12;border-radius:0 6px 6px 0;color:var(--ink)}
+#oMsg.err{color:var(--mark)}
+.selfdl{padding:10px 16px 14px;border-top:1px solid var(--rule2);font-size:12.5px;color:var(--mute)}
+.selfdl p{margin:0 0 2px}.lightpick .rl{margin-bottom:4px}
 @media(max-width:1000px){
   .viewcol{top:0;z-index:4;margin-inline:calc(-1*max(14px,2.5vw));padding-inline:max(14px,2.5vw);background:var(--bg);padding-block:8px 4px}
   .stage{height:min(42vh,380px);min-height:240px}
@@ -466,6 +480,24 @@ details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weigh
       <div class="cartbtns"><button id="addItem">+ Ещё шар с другим фото</button><button id="dupItem">Копия этого</button></div>
       <div class="sum" id="sum"></div>
       <ul class="tips" id="tips"></ul>
+      <form class="oform" id="orderForm" novalidate>
+        <h3>Оформить заказ</h3>
+        <p class="note" id="orderOff" hidden>Приём заказов через сайт ещё не подключён. Скачайте файл внизу или напишите нам.</p>
+        <div class="row keep">
+          <label>Имя<input id="oName" autocomplete="name" maxlength="80" required></label>
+          <label>Телефон<input id="oPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="+7 7__ ___ __ __" required></label>
+        </div>
+        <div class="row keep">
+          <label>Как связаться<select id="oVia"><option>WhatsApp</option><option>Telegram</option><option>Звонок</option></select></label>
+          <label>Город, доставка<input id="oCity" maxlength="120" placeholder="Алматы, самовывоз"></label>
+        </div>
+        <label>Комментарий<textarea id="oNote" rows="2" maxlength="1000" placeholder="К какой дате, подарочная упаковка…"></textarea></label>
+        <input id="oSite" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="check"><input type="checkbox" id="oAgree"> Согласен передать фото и контакты для изготовления заказа</label>
+        <button type="submit" class="go" id="oSend">Отправить заказ</button>
+        <p class="note">Заказ с фото и готовым файлом приходит мастеру. Он свяжется с вами, уточнит детали и цену. Оплата после подтверждения.</p>
+        <p id="oMsg" role="status"></p>
+      </form>
       <details class="more2"><summary>Какой размер выгоднее</summary><div class="tablewrap"><table class="variants" id="variants"></table></div></details>
       <details class="more2"><summary>Цены и расходы</summary><div class="prices" id="prices"></div><p class="note">Время печати оценено по массе: около 5 минут на грамм на A1 с настройками литофании. Точное время покажет Bambu Studio после нарезки.</p></details>
     </section>
@@ -524,10 +556,13 @@ details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weigh
     <div class="sec links-m links"><button data-act="sample">Пример картинки</button><button data-act="reset">Сбросить настройки</button></div>
 
     <div class="bar">
-      <button class="go" id="save"><span id="goLab">Скачать для Bambu</span><small id="goInfo"></small></button>
-      <button class="go2" id="saveLid" hidden>Скачать крышку</button>
+      <button class="go" id="orderGo"><span id="goLab">Оформить заказ</span><small id="goInfo"></small></button>
       <p id="msg" role="status"></p>
       <div class="links"><button id="sample" data-act="sample">Пример картинки</button><button id="reset" data-act="reset">Сбросить настройки</button></div>
+    </div>
+    <div class="selfdl">
+      <p>Есть свой 3D-принтер? Скачайте файл и напечатайте сами.</p>
+      <div class="links"><button id="save">Скачать файл (<span id="fmtLab">3MF</span>)</button><button id="saveLid" hidden>Скачать крышку (STL)</button></div>
     </div>
   </aside>
 </main>
@@ -583,13 +618,13 @@ details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weigh
 </footer>
 </div>
 
-<script src="litho.js?v=20261218h"></script>
-<script src="bambu_a1.js?v=20261218h"></script>
-<script src="bambu3mf.js?v=20261218h"></script>
-<script src="paint.js?v=20261218h"></script>
-<script src="price.js?v=20261218h"></script>
+<script src="litho.js?v=20261218i"></script>
+<script src="bambu_a1.js?v=20261218i"></script>
+<script src="bambu3mf.js?v=20261218i"></script>
+<script src="paint.js?v=20261218i"></script>
+<script src="price.js?v=20261218i"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="tree.js?v=20261218h"></script>
-<script src="app.js?v=20261218h"></script>
+<script src="tree.js?v=20261218i"></script>
+<script src="app.js?v=20261218i"></script>
 </body>
 </html>
