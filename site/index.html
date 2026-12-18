@@ -223,41 +223,163 @@ footer p{margin:0;max-width:90ch}
 @media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}.row.keep{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .route i::before{content:"0"}
+/* окно с моделью остаётся на экране, пока листаете настройки */
+.viewcol{position:sticky;top:12px;align-self:start}
+.stage{height:min(calc(100vh - 92px),720px)}
+.scale{position:absolute;top:54px;left:14px;margin:0;font:400 11px var(--mono);color:#8f9398;pointer-events:none}
+.stage.treeview .look,.stage.treeview .seg.drag,.stage.treeview .hint{display:none}
+.hint.must{color:#f6d29a;background:#1e2023d9;padding:5px 8px;border-radius:6px;margin-left:-8px}
+.seg button:disabled{opacity:.4;cursor:default}
+/* кисть и ёлка: панели на сцене */
+.brushbar,.treebar{position:absolute;top:54px;right:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;background:#26282ce6;border:1px solid #3a3d42;border-radius:8px;padding:6px 10px;color:#d7d9d5;font-size:12px;max-width:calc(100% - 24px)}
+.bslots{display:flex;gap:5px}
+.bslots button{width:24px;height:24px;border-radius:50%;border:2px solid #4a4d52;background:var(--sw);cursor:pointer;padding:0}
+.bslots button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--edge)}
+.bsize{display:flex;align-items:center;gap:6px;color:#d7d9d5;font-size:12px}
+.bsize input{width:90px;accent-color:var(--edge)}
+.bsize output{font:400 11px var(--mono);min-width:40px}
+.seg2{display:flex;gap:2px}
+.seg2 button,.tbtn{background:none;border:0;font-size:12px;font-weight:500;padding:0 9px;border-radius:6px;min-height:28px;cursor:pointer;color:#b4b8bc}
+.seg2 button:hover,.tbtn:hover{color:#fff;background:#ffffff12}
+.seg2 button[aria-pressed=true]{background:#eef0ec;color:var(--ink)}
+.tbtn{border:1px solid #4a4d52}
+/* размер: готовые кнопки + ползунок */
+.cnt.big{font:600 13px var(--sans);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.chips button,.fills button,.cartbtns button{min-height:32px;padding:0 11px;border-radius:6px;border:1px solid #cdd1ca;background:var(--field);cursor:pointer;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.chips button:hover,.fills button:hover,.cartbtns button:hover{border-color:#9ea39b}
+.chips button[aria-pressed=true],.fills button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#sSize label[data-for]{margin-top:10px}
+#sSize .row{margin-top:10px}
+/* цвета */
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.slot{position:relative;display:flex;align-items:center;gap:8px;min-height:40px;padding:5px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--field);cursor:pointer;text-align:left}
+.slot:hover{border-color:#9ea39b}
+.slot[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.slot i{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid #17191b33}
+.slot b{display:block;font-size:12.5px;font-weight:600;line-height:1.2}
+.slot small{display:block;font-size:11px;color:var(--mute)}
+.slot.addslot{border-style:dashed;justify-content:center}
+.slotx{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;padding:0}
+.slotx:hover{color:var(--mark);background:#c63b1d14}
+.slotx svg{width:8px;height:8px;stroke:currentColor;stroke-width:2.4;fill:none}
+.fills{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.fills .primary2{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fills .primary2[aria-pressed=true]{background:var(--mark);border-color:var(--mark)}
+.catalog{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:12px}
+.catalog button{aspect-ratio:1;border-radius:5px;border:1px solid #17191b2e;background:var(--sw);cursor:pointer;padding:0}
+.catalog button:hover{transform:scale(1.08)}
+.catalog button[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.catname{font-size:12px;color:var(--ink);margin:8px 0 0;min-height:1.4em}
+.custom{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:12.5px;color:var(--mute)}
+.custom label{display:flex;align-items:center;gap:6px}
+.custom input{width:34px;height:26px;border:1px solid #cdd1ca;border-radius:5px;padding:1px;background:var(--field);cursor:pointer}
+#nearNote{color:var(--ink)}
+/* заказ */
+.cart{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cart li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px;border:1px solid var(--rule);border-radius:8px;background:var(--field)}
+.cart li.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cart .ci{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.cart .th{width:34px;height:34px;border-radius:50%;flex:none;background:var(--film) center/cover;box-shadow:0 0 0 3px var(--sw)}
+.cart b{display:block;font-size:12.5px;font-weight:600;line-height:1.2}
+.cart small{display:block;font-size:11.5px;color:var(--mute)}
+.qty{display:flex;align-items:center;border:1px solid #cdd1ca;border-radius:6px}
+.qty button{width:26px;height:28px;border:0;background:none;cursor:pointer;font-size:15px}
+.qty button:hover{background:#f1f2ee}
+.qty output{min-width:18px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.cart .pr{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cart .rm{width:24px;height:24px;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.cart .rm:hover{color:var(--mark);background:#c63b1d14}
+.cart .rm svg{width:9px;height:9px;stroke:currentColor;stroke-width:2.2;fill:none}
+.cartbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sum{margin-top:12px}
+.sum dl{margin:0}
+.sum dl div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid var(--rule2);font-size:12.5px}
+.sum dt{color:var(--mute)}.sum dd{margin:0;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 0;padding-top:8px;border-top:2px solid var(--ink)}
+.total span{font-weight:600}.total b{font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+.tips{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.tips li{font-size:12.5px;line-height:1.45;padding:7px 9px 7px 11px;border-left:3px solid var(--ink);background:#f1f2ee;border-radius:0 6px 6px 0}
+.tips li.warn{border-left-color:var(--mark);background:#c63b1d0d}
+details.more2{margin-top:10px;border-top:1px solid var(--rule2)}
+details.more2>summary{cursor:pointer;padding:9px 0 3px;font-size:13px;font-weight:600}
+.tablewrap{overflow-x:auto}
+.variants{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin-top:6px}
+.variants th{text-align:left;font-weight:500;color:var(--mute);padding:4px 6px 4px 0;border-bottom:1px solid var(--rule)}
+.variants td{padding:5px 6px 5px 0;border-bottom:1px solid var(--rule2);white-space:nowrap}
+.variants tr.on td{font-weight:600}
+.variants tr.on td:first-child{color:var(--mark)}
+.prices{display:grid;gap:6px;margin-top:6px}
+.prices label{display:grid;grid-template-columns:minmax(0,1fr) 90px 56px;align-items:center;gap:8px;font-size:12.5px}
+.prices input{margin-top:0;min-height:30px}
+.prices em{font-style:normal;font-size:11.5px;color:var(--mute)}
+.linkbtn{justify-self:start;background:none;border:0;padding:0;font-size:12.5px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:28px}
+.route{grid-template-columns:repeat(5,minmax(0,1fr));max-width:640px}
+@media(max-width:1000px){
+  .viewcol{top:0;z-index:4;margin-inline:calc(-1*max(14px,2.5vw));padding-inline:max(14px,2.5vw);background:var(--bg);padding-block:8px 4px}
+  .stage{height:min(42vh,380px);min-height:240px}
+  .stats{display:none}
+  .scale{top:50px}
+  .brushbar{top:auto;bottom:54px;right:8px}
+  .treebar{top:50px;left:8px;right:8px;justify-content:flex-start;gap:4px;padding:4px 6px}
+  .treebar .seg2 button,.treebar .tbtn{padding:0 7px;font-size:11.5px}
+  .sec,details.more{scroll-margin-top:calc(min(42vh,380px) + 24px)}
+}
+@media(max-width:760px){
+  .catalog{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .seg button{padding:0 7px;font-size:12px}
+  .route span{font-size:11.5px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <div class="brand"><h1>Литофания</h1><p>Фото → светящийся шар, панель или цилиндр → STL</p></div>
+  <div class="brand"><h1>Литофания</h1><p>Фото → светящийся шар, панель или цилиндр → файл для Bambu</p></div>
   <nav aria-label="Шаги">
     <ol class="route" id="route">
       <li data-st="now"><button data-go="sPhoto"><i>1</i><span>Фото</span></button></li>
       <li data-st="next"><button data-go="sShape"><i>2</i><span>Форма</span></button></li>
       <li data-st="next"><button data-go="sSize"><i>3</i><span>Размер</span></button></li>
-      <li data-st="next"><button data-go="save"><i>4</i><span>Скачать</span></button></li>
+      <li data-st="next"><button data-go="sColor"><i>4</i><span>Цвет</span></button></li>
+      <li data-st="next"><button data-go="sOrder"><i>5</i><span>Заказ</span></button></li>
     </ol>
   </nav>
 </header>
 
 <main class="work">
-  <div>
+  <div class="viewcol">
     <section class="stage" aria-label="3D-превью модели">
       <canvas id="view" tabindex="0" aria-label="3D-модель: тяните или стрелки ← → чтобы вращать"></canvas>
       <div class="seg" role="group" aria-label="Вид">
         <button id="vGlow" aria-pressed="true">Свет внутри</button>
         <button id="vPlain" aria-pressed="false">Пластик</button>
+        <button id="vTree" aria-pressed="false">Ёлка</button>
       </div>
+      <p class="scale" id="scaleNote">Монета 100 ₸: Ø 24,5 мм · клетка 1 см</p>
       <button class="fs" id="fs" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <div class="seg drag" role="group" aria-label="Что делает мышь" data-for="sphere ornament cylinder">
-        <button id="dView" aria-pressed="true">Крутить вид</button>
-        <button id="dPhoto" aria-pressed="false">Двигать фото</button>
+      <div class="brushbar" id="brushbar" hidden>
+        <div class="bslots" id="bslots" role="group" aria-label="Цвет кисти"></div>
+        <label class="bsize">Кисть <input type="range" id="brushR" min="2" max="25" step="1" aria-label="Размер кисти, мм"> <output id="brushRO"></output></label>
+      </div>
+      <div class="treebar" id="treebar" hidden>
+        <div class="seg2" role="group" aria-label="Цвет светодиода">
+          <button id="ledWarm" aria-pressed="true">Тёплый</button><button id="ledCold" aria-pressed="false">Холодный</button><button id="ledColor" aria-pressed="false">Цветной</button>
+        </div>
+        <button class="tbtn" id="treeWhole">Вся ёлка</button>
+        <button class="tbtn" id="treeAgain">Повесить заново</button>
+      </div>
+      <div class="seg drag" role="group" aria-label="Что делает мышь">
+        <button id="dView" aria-pressed="true">Крутить</button>
+        <button id="dPhoto" aria-pressed="false" data-for="sphere ornament cylinder">Двигать фото</button>
+        <button id="dBrush" aria-pressed="false">Кисть</button>
       </div>
       <div class="look" role="group" aria-label="Повернуть к фото" data-for="sphere ornament cylinder">
         <button id="lookPrev" aria-label="Повернуть к предыдущему фото"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <button id="lookLab" title="Повернуть шар к фото">Фото 1</button>
         <button id="lookNext" aria-label="Повернуть к следующему фото"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <div class="hint" id="hint">Тяните или ведите двумя пальцами: вращение. Щипок, колесо: ближе</div>
+      <div class="hint" id="hint"></div>
       <div id="busy">Строю модель…</div>
     </section>
     <div class="stats" id="stats"></div>
@@ -273,7 +395,7 @@ footer p{margin:0;max-width:90ch}
         <div class="cropIn" id="cropIn"><img id="cropImg" alt="Кадр выбранного фото" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div id="cropBox"><i class="hd" aria-hidden="true"></i></div></div>
       </div>
       <div class="cropbar"><span class="meta" id="meta"></span><span class="cb"><button id="cropReset">Весь кадр</button><button id="photoDel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg><span id="delLab">Удалить фото</span></button></span></div>
-      <p class="note">Тяните рамку, чтобы выбрать кадр; угол рамки меняет размер. Красный крестик на миниатюре удаляет фото. До 4 фото, на шаре и цилиндре они встают по кругу.</p>
+      <p class="note">Тяните рамку, чтобы выбрать кадр; угол рамки меняет размер. До 4 фото, на шаре и цилиндре они встают по кругу. Где фото лежит на шаре, меняет кнопка «Двигать фото» над моделью.</p>
       <div class="wedge" id="wedge" aria-hidden="true"></div>
       <div class="wcap"><span>светлое: тонко, светит</span><span>тёмное: толсто</span></div>
     </section>
@@ -281,8 +403,8 @@ footer p{margin:0;max-width:90ch}
     <section class="sec" id="sShape">
       <h2><i>2</i>Форма</h2>
       <div class="lines" role="group" aria-label="Форма">
-        <button data-shape="sphere"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="15" r="11"/><path d="M11 26.5h10"/></svg></span><span><b>Шар-лампа</b><small>Стоит на столе, свет снизу</small></span></button>
         <button data-shape="ornament"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="10"/><circle cx="16" cy="5.5" r="3"/><path d="M12 29h8"/></svg></span><span><b>Ёлочный шар</b><small>Петелька сверху, крышка снизу</small></span></button>
+        <button data-shape="sphere"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="15" r="11"/><path d="M11 26.5h10"/></svg></span><span><b>Шар-лампа</b><small>Стоит на столе, свет снизу</small></span></button>
         <button data-shape="flat"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="8" y="4" width="16" height="24" rx="1"/></svg></span><span><b>Плоская</b><small>Картина на окно или подставку</small></span></button>
         <button data-shape="arcIn"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 9q12 9 24 0M4 23q12 9 24 0M4 9v14M28 9v14"/></svg></span><span><b>Дуга внутрь</b><small>Изогнута к вам, стоит сама</small></span></button>
         <button data-shape="arcOut"><span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 13q12-9 24 0M4 27q12-9 24 0M4 13v14M28 13v14"/></svg></span><span><b>Дуга наружу</b><small>Выпуклая, как абажур</small></span></button>
@@ -291,51 +413,79 @@ footer p{margin:0;max-width:90ch}
     </section>
 
     <section class="sec" id="sSize">
-      <h2><i>3</i>Размер</h2>
-      <div class="row keep" data-for="sphere ornament cylinder">
-        <label><span id="dLab">Диаметр, мм</span><input type="number" id="diameter" min="20" max="300" step="1"></label>
-        <label>Радиус, мм<input type="number" id="radius" min="10" max="150" step="0.5"></label>
+      <h2><i>3</i>Размер <output class="cnt big" id="sizeOut"></output></h2>
+      <div data-for="sphere ornament cylinder">
+        <div class="chips" id="dChips" role="group" aria-label="Диаметр"></div>
+        <input type="range" id="diameter" min="40" max="200" step="1" aria-label="Диаметр, мм">
       </div>
-      <div class="row keep" data-for="flat arcIn arcOut">
-        <label>Ширина, мм<input type="number" id="width" min="20" max="300" step="1"></label>
-        <label>Рамка, мм<input type="number" id="frame" min="0" max="20" step="0.5"></label>
+      <div data-for="flat arcIn arcOut">
+        <div class="chips" id="wChips" role="group" aria-label="Ширина"></div>
+        <input type="range" id="width" min="40" max="250" step="1" aria-label="Ширина, мм">
       </div>
-      <label data-for="cylinder">Поля сверху и снизу, мм<input type="number" id="frameC" min="0" max="20" step="0.5"></label>
-      <label data-for="cylinder" id="cylSpanBox"><span class="rl">Фото по кругу <output id="cylSpanO"></output></span><input type="range" id="cylSpan" min="60" max="360" step="10"></label>
       <label data-for="arcIn arcOut"><span class="rl">Изгиб <output id="arcO"></output></span><input type="range" id="arc" min="20" max="300" step="5"></label>
-      <div class="row keep">
-        <label>Мин. стенка, мм<input type="number" id="tMin" min="0.4" max="3" step="0.1"></label>
-        <label>Макс. стенка, мм<input type="number" id="tMax" min="1" max="8" step="0.1"></label>
-      </div>
-      <div class="row keep" data-for="sphere ornament">
-        <label>Отверстие Ø, мм<input type="number" id="holeD" min="0" max="200" step="1"></label>
-        <label>Бортик, мм<input type="number" id="collar" min="0" max="20" step="0.5"></label>
-      </div>
+      <label data-for="cylinder" id="cylSpanBox"><span class="rl">Фото по кругу <output id="cylSpanO"></output></span><input type="range" id="cylSpan" min="60" max="360" step="10"></label>
       <div class="row keep" data-for="sphere ornament">
         <label class="check"><input type="checkbox" id="lid"> Крышка снизу</label>
-        <label id="gapBox">Зазор крышки, мм<input type="number" id="lidGap" min="0" max="0.8" step="0.05"></label>
+        <label data-for="ornament">Петелька<select id="loopD">
+          <option value="4">Нитка, Ø4 мм</option>
+          <option value="6">Шнурок, Ø6 мм</option>
+          <option value="10">Лента, Ø10 мм</option>
+        </select></label>
       </div>
-      <label data-for="ornament">Петелька для нитки<select id="loopD">
-        <option value="4">Маленькая: нитка, Ø4 мм</option>
-        <option value="6">Средняя: шнурок, крючок, Ø6 мм</option>
-        <option value="10">Под ленту, Ø10 мм</option>
-      </select></label>
-      <p class="note"><span data-for="sphere ornament">Отверстие под светодиод: свеча-таблетка Ø38 мм проходит в отверстие 40 мм. Крышка печатается отдельным файлом и защёлкивается лепестками. Если входит туго, увеличьте зазор.</span><span data-for="cylinder">Диаметр внутренний, под лампу.</span><span data-for="flat arcIn arcOut">Высота берётся по пропорциям фото; несколько фото встают в ряд.</span></p>
+      <p class="note"><span data-for="sphere ornament">Внутрь ставится свеча-таблетка Ø38 мм через отверстие 40 мм. Крышка печатается рядом и защёлкивается лепестками.</span><span data-for="cylinder">Диаметр внутренний, под лампу.</span><span data-for="flat arcIn arcOut">Высота берётся по пропорциям фото; несколько фото встают в ряд.</span> Стенки, отверстие и поля: в «Тонкой настройке».</p>
       <div class="eco"><button id="eco">Экономнее</button><span id="ecoInfo"></span></div>
     </section>
 
+    <section class="sec" id="sColor">
+      <h2><i>4</i>Цвет <small class="cnt" id="colCount"></small></h2>
+      <div class="slots" id="slots" role="group" aria-label="Цвета этого шара"></div>
+      <div class="fills">
+        <button id="toBrush" class="primary2">Рисовать кистью</button>
+        <button id="fillBall">Залить шар</button>
+        <button id="fillLoop" data-for="ornament">Петелька</button>
+        <button id="fillLid">Крышка</button>
+        <button id="clearPaint">Стереть</button>
+      </div>
+      <div class="catalog" id="catalog" role="group" aria-label="Каталог цветов"></div>
+      <p class="catname" id="catName"></p>
+      <div class="custom"><label>Свой цвет <input type="color" id="custom" value="#b0d8ff"></label><span id="nearNote"></span></div>
+      <p class="note">Палитра: каталог Bambu PLA Basic, цвета на экране приблизительные. Своего цвета нет в каталоге: берём ближайший. Цветной пластик окрашивает свет, тёмный почти не светит. До 4 цветов за одну печать (AMS lite у A1). Каждая смена цвета тратит пластик на промывку, цена ниже это учитывает.</p>
+    </section>
+
+    <section class="sec" id="sOrder">
+      <h2><i>5</i>Заказ и цена <small class="cnt" id="orderCount"></small></h2>
+      <ul class="cart" id="cart"></ul>
+      <div class="cartbtns"><button id="addItem">+ Ещё шар с другим фото</button><button id="dupItem">Копия этого</button></div>
+      <div class="sum" id="sum"></div>
+      <ul class="tips" id="tips"></ul>
+      <details class="more2"><summary>Какой размер выгоднее</summary><div class="tablewrap"><table class="variants" id="variants"></table></div></details>
+      <details class="more2"><summary>Цены и расходы</summary><div class="prices" id="prices"></div><p class="note">Время печати оценено по массе: около 5 минут на грамм на A1 с настройками литофании. Точное время покажет Bambu Studio после нарезки.</p></details>
+    </section>
+
     <details class="more">
-      <summary><span>Тонкая настройка<br><small>положение фото, контраст, качество</small></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <summary><span>Тонкая настройка<br><small>стенки, отверстие, положение фото, контраст, качество</small></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="sub">
+        <h3>Стенка и края</h3>
+        <div class="row keep">
+          <label>Мин. стенка, мм<input type="number" id="tMin" min="0.4" max="3" step="0.1"></label>
+          <label>Макс. стенка, мм<input type="number" id="tMax" min="1" max="8" step="0.1"></label>
+        </div>
+        <div class="row keep" data-for="sphere ornament">
+          <label>Отверстие Ø, мм<input type="number" id="holeD" min="0" max="200" step="1"></label>
+          <label>Бортик, мм<input type="number" id="collar" min="0" max="20" step="0.5"></label>
+        </div>
+        <label data-for="sphere ornament" id="gapBox">Зазор крышки, мм<input type="number" id="lidGap" min="0" max="0.8" step="0.05"></label>
+        <label data-for="flat arcIn arcOut">Рамка, мм<input type="number" id="frame" min="0" max="20" step="0.5"></label>
+        <label data-for="cylinder">Поля сверху и снизу, мм<input type="number" id="frameC" min="0" max="20" step="0.5"></label>
         <div data-for="sphere ornament">
           <h3>Как лечь фото</h3>
           <div class="tabs" role="group" aria-label="Размещение">
             <button id="mWin" aria-pressed="true">Окном</button>
             <button id="mWrap" aria-pressed="false">Вокруг шара</button>
           </div>
-          <p class="note" id="wrapNote" hidden>«Вокруг шара» работает с одним фото. Несколько фото встают по кругу вплотную, без зазоров, стыки плавно перетекают.</p>
+          <p class="note" id="wrapNote" hidden>«Вокруг шара» работает с одним фото. Несколько фото встают по кругу вплотную, без зазоров.</p>
           <label id="spanBox"><span class="rl">Ширина окна <output id="spanO"></output></span><input type="range" id="span" min="30" max="170" step="5"></label>
-          <label><span class="rl">Сдвиг вверх/вниз <output id="vShiftO"></output></span><input type="range" id="vShift" min="-60" max="60" step="1"></label>
+          <label><span class="rl">Сдвиг всех фото вверх/вниз <output id="vShiftO"></output></span><input type="range" id="vShift" min="-60" max="60" step="1"></label>
         </div>
         <label data-for="sphere ornament cylinder"><span class="rl">Поворот фото <output id="rotO"></output></span><input type="range" id="rot" min="-180" max="180" step="1"></label>
         <label data-for="sphere ornament cylinder"><span class="rl">Яркость вне фото <output id="bgO"></output></span><input type="range" id="bg" min="0" max="1" step="0.05"></label>
@@ -351,8 +501,8 @@ footer p{margin:0;max-width:90ch}
         </select>
         <h3>Формат файла</h3>
         <select id="fmt" aria-label="Формат файла">
-          <option value="3mf">3MF для Bambu Studio: настройки печати внутри</option>
-          <option value="stl">STL для любого слайсера</option>
+          <option value="3mf">3MF для Bambu Studio: настройки и цвета внутри</option>
+          <option value="stl">STL для любого слайсера (без цветов)</option>
         </select>
         <p class="note" id="fmtNote"></p>
         <h3>Качество сетки</h3>
@@ -366,7 +516,7 @@ footer p{margin:0;max-width:90ch}
     <div class="sec links-m links"><button data-act="sample">Пример картинки</button><button data-act="reset">Сбросить настройки</button></div>
 
     <div class="bar">
-      <button class="go" id="save"><span id="goLab">Скачать STL</span><small id="goInfo"></small></button>
+      <button class="go" id="save"><span id="goLab">Скачать для Bambu</span><small id="goInfo"></small></button>
       <button class="go2" id="saveLid" hidden>Скачать крышку</button>
       <p id="msg" role="status"></p>
       <div class="links"><button id="sample" data-act="sample">Пример картинки</button><button id="reset" data-act="reset">Сбросить настройки</button></div>
@@ -377,8 +527,8 @@ footer p{margin:0;max-width:90ch}
 <section class="print">
   <h2>Печать в Bambu Studio</h2>
   <ol class="stops">
-    <li><i>1</i><b>Открыть</b><p>3MF открывается двойным щелчком или через «Файл → Открыть проект». Настройки, крышка и блокировщик поддержек уже внутри: проверьте и нажмите «Нарезать». Если ваш принтер не A1, выберите его в «Принтер»: Bambu предложит перенести настройки. STL: «Файл → Импорт», настройки ниже.</p></li>
-    <li><i>2</i><b>Пресет</b><p>Белый PLA, сопло 0,4. В «Процесс» выберите «0.12mm Fine @BBL A1»: на шаре слой 0,2 даёт заметные ступеньки на свету.</p></li>
+    <li><i>1</i><b>Открыть</b><p>3MF открывается двойным щелчком или через «Файл → Открыть проект». Настройки, цвета, крышки и блокировщик поддержек уже внутри, весь заказ разложен по пластинам: проверьте и нажмите «Нарезать». Если ваш принтер не A1, выберите его в «Принтер»: Bambu предложит перенести настройки. STL: «Файл → Импорт», настройки ниже.</p></li>
+    <li><i>2</i><b>Пресет</b><p>Катушки в AMS lite в том порядке, как в списке филаментов файла; без раскраски хватит белого PLA. Сопло 0,4. В «Процесс» выберите «0.12mm Fine @BBL A1»: на шаре слой 0,2 даёт заметные ступеньки на свету.</p></li>
     <li><i>3</i><b>Сплошная стенка</b><p>Литофания светит сквозь пластик, поэтому внутри не должно быть узора заполнения: только периметры и 100%.</p></li>
     <li><i>4</i><b>Поддержки</b><p>Панели и цилиндр печатаются стоя, без поддержек. Шару нужны древовидные поддержки снаружи, а внутрь ставится блокировщик (ниже).</p></li>
     <li><i>5</i><b>Крышка</b><p>Отдельной пластиной: фланцем вниз, лепестками вверх, без поддержек. Обычный пресет 0,20 подходит.</p></li>
@@ -425,515 +575,13 @@ footer p{margin:0;max-width:90ch}
 </footer>
 </div>
 
-<script src="litho.js?v=20261216c"></script>
-<script src="bambu_a1.js?v=20261216c"></script>
-<script src="bambu3mf.js?v=20261216c"></script>
+<script src="litho.js?v=20261218f"></script>
+<script src="bambu_a1.js?v=20261218f"></script>
+<script src="bambu3mf.js?v=20261218f"></script>
+<script src="paint.js?v=20261218f"></script>
+<script src="price.js?v=20261218f"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-{
-const $ = (id) => document.getElementById(id);
-const DEF = {shape:'sphere',diameter:100,width:120,frame:3,frameC:3,arc:120,cylSpan:180,tMin:0.8,tMax:3,holeD:40,collar:4,lid:false,lidGap:0.2,loopD:6,mode:'window',span:140,vShift:0,rot:0,bg:0.5,contrast:1,brightness:0,smooth:1,invert:false,curve:'light',quality:'normal',fmt:'3mf',view:'glow'};
-// pitch: шаг сетки шара по поверхности, мм (0,4 = ширина линии сопла); step/maxPts: панели и цилиндр
-const Q = {draft:{lon:360,lat:180,pitch:0.9,maxLon:480,step:0.45,maxPts:120000}, normal:{lon:600,lat:300,pitch:0.4,maxLon:1200,step:0.3,maxPts:300000}, high:{lon:900,lat:450,pitch:0.3,maxLon:1800,step:0.2,maxPts:700000}};
-const NAMES = {sphere:'shar',ornament:'elochnyi_shar',flat:'panel',arcIn:'duga_vnutr',arcOut:'duga_naruzh',cylinder:'cilindr'};
-const LINE = {sphere:'#f2a900',ornament:'#b98cff',flat:'#3d7bf0',arcIn:'#22a35a',arcOut:'#19b5c9',cylinder:'#e0559a'};
-const ROUND = ['sphere','ornament','cylinder'];
-let P = {...DEF};
-try { Object.assign(P, JSON.parse(localStorage.getItem('litho-v2') || '{}')); } catch (e) {}
-if (!Q[P.quality]) P.quality = 'normal';
-if (!NAMES[P.shape]) P.shape = 'sphere';
-const save = () => { try { localStorage.setItem('litho-v2', JSON.stringify(P)); } catch (e) {} };
-
-let photos = [], sel = 0, mesh = null, saved = false, dragging = false, dragMode = 'view';
-const nums = ['diameter','width','frame','frameC','tMin','tMax','holeD','collar','lidGap'];
-const ranges = {arc:v=>v+'°', cylSpan:v=>v+'°', span:v=>v+'°', vShift:v=>(v>0?'+':'')+v+'°', rot:v=>(v>0?'+':'')+v+'°', bg:v=>Math.round(v*100)+'%', contrast:v=>(+v).toFixed(2), brightness:v=>(v>0?'+':'')+(+v).toFixed(2), smooth:v=>v==0?'нет':v};
-const mm = (v) => v.toFixed(1).replace('.', ',');
-const round = () => ROUND.includes(P.shape);
-const sphereLike = () => P.shape === 'sphere' || P.shape === 'ornament';
-
-function fill() {
-  nums.forEach(k => $(k).value = P[k]);
-  $('radius').value = P.diameter / 2;
-  Object.keys(ranges).forEach(k => { $(k).value = P[k]; $(k + 'O').textContent = ranges[k](P[k]); });
-  $('invert').checked = P.invert; $('lid').checked = P.lid;
-  $('quality').value = P.quality; $('fmt').value = P.fmt; $('curve').value = P.curve; $('loopD').value = P.loopD;
-  document.querySelectorAll('[data-shape]').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === P.shape));
-  document.querySelectorAll('[data-for]').forEach(el => el.hidden = !el.dataset.for.split(' ').includes(P.shape));
-  $('dLab').textContent = P.shape === 'cylinder' ? 'Диаметр внутри, мм' : 'Диаметр, мм';
-  const wrapOk = photos.length <= 1;
-  $('mWrap').setAttribute('aria-pressed', P.mode === 'wrap' && wrapOk);
-  $('mWin').setAttribute('aria-pressed', !(P.mode === 'wrap' && wrapOk));
-  $('wrapNote').hidden = wrapOk || P.mode !== 'wrap';
-  $('spanBox').hidden = (P.mode === 'wrap' && wrapOk) || photos.length > 1;   // несколько фото заполняют шар целиком
-  $('cylSpanBox').hidden = P.shape !== 'cylinder' || photos.length > 1;
-  $('gapBox').hidden = !P.lid;
-  $('vGlow').setAttribute('aria-pressed', P.view === 'glow');
-  $('vPlain').setAttribute('aria-pressed', P.view !== 'glow');
-  if (!round()) dragMode = 'view';
-  $('dView').setAttribute('aria-pressed', dragMode === 'view');
-  $('dPhoto').setAttribute('aria-pressed', dragMode === 'photo');
-  $('hint').textContent = dragMode === 'photo' ? 'Тяните фото по шару; колесо или щипок меняет размер окна' : 'Тяните или ведите двумя пальцами: вращение. Щипок, колесо: ближе';
-  paint();
-}
-function paint() {
-  const w = $('wedge'); let h = '';
-  const L = Math.log(14);
-  for (let i = 0; i < 6; i++) {
-    const b = 1 - i / 5, g = Math.round(b * 255);
-    const t = P.curve === 'linear' ? P.tMax - b * (P.tMax - P.tMin)
-      : P.tMin + (P.tMax - P.tMin) * (-Math.log(1 / 14 + (13 / 14) * Math.pow(b, 2.2)) / L);
-    h += `<span style="background:rgb(${g},${g},${g});color:${b > 0.5 ? '#17191b' : '#f4f5f2'}">${mm(t)}</span>`;
-  }
-  w.innerHTML = h;
-  const done = [photos.length > 0, photos.length > 0, !!mesh, saved];
-  const now = done.indexOf(false);
-  document.querySelectorAll('#route li').forEach((li, i) => li.dataset.st = done[i] ? 'done' : i === now ? 'now' : 'next');
-  $('pCount').textContent = photos.length ? `${photos.length} из 4` : '';
-}
-
-// ---------- фото
-function toGray(source) {
-  const max = 1600, s = Math.min(1, max / Math.max(source.width, source.height));
-  const w = Math.max(1, Math.round(source.width * s)), h = Math.max(1, Math.round(source.height * s));
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(source, 0, 0, w, h);
-  const px = g.getImageData(0, 0, w, h).data, data = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) data[i] = (0.299 * px[i*4] + 0.587 * px[i*4+1] + 0.114 * px[i*4+2]) / 255;
-  return {full: {w, h, data}, url: c.toDataURL('image/jpeg', 0.85)};
-}
-function addPhoto(source, name, meta) {
-  if (photos.length >= 4) { msg('Можно до 4 фото.'); return; }
-  const g = toGray(source);
-  photos.push({name, meta, full: g.full, url: g.url, crop: {x: 0, y: 0, w: 1, h: 1}});
-  sel = photos.length - 1;
-  drawPhotos(); fill(); schedule();
-}
-function cropped(ph) {
-  const {w, h, data} = ph.full, c = ph.crop;
-  const x0 = Math.round(c.x * w), y0 = Math.round(c.y * h);
-  const cw = Math.min(w - x0, Math.max(8, Math.round(c.w * w))), ch = Math.min(h - y0, Math.max(8, Math.round(c.h * h)));
-  if (x0 === 0 && y0 === 0 && cw === w && ch === h) return ph.full;
-  const out = new Float32Array(cw * ch);
-  for (let y = 0; y < ch; y++) out.set(data.subarray((y0 + y) * w + x0, (y0 + y) * w + x0 + cw), y * cw);
-  return {w: cw, h: ch, data: out};
-}
-function drawPhotos() {
-  const box = $('photos'), add = $('drop');
-  box.querySelectorAll('.ph').forEach(b => b.remove());
-  photos.forEach((ph, i) => {
-    const w = document.createElement('div'); w.className = 'ph';
-    const b = document.createElement('button'); b.className = 'pick';
-    b.setAttribute('aria-pressed', i === sel); b.setAttribute('aria-label', 'Выбрать фото ' + (i + 1));
-    const im = document.createElement('img'); im.src = ph.url; im.alt = '';
-    const n = document.createElement('b'); n.textContent = i + 1;
-    b.append(im, n);
-    b.addEventListener('click', () => { sel = i; drawPhotos(); if (round() && renderer) lookAt(i); });
-    const x = document.createElement('button'); x.className = 'x';
-    x.setAttribute('aria-label', 'Удалить фото ' + (i + 1)); x.title = 'Удалить фото';
-    x.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
-    x.addEventListener('click', () => delPhoto(i));
-    w.append(b, x);
-    box.insertBefore(w, add);
-  });
-  add.setAttribute('aria-disabled', photos.length >= 4);
-  try { lookLabel(); } catch (_) {}   // 3D-часть может быть ещё не готова
-  const ph = photos[sel];
-  $('cropWrap').hidden = !ph; $('photoDel').disabled = !ph; $('cropReset').disabled = !ph;
-  $('delLab').textContent = photos.length > 1 ? 'Удалить фото ' + (sel + 1) : 'Удалить фото';
-  if (!ph) { $('meta').textContent = ''; return; }
-  $('cropImg').src = ph.url;
-  $('meta').innerHTML = '<span><b></b></span> <span><b></b></span>';
-  const bs = $('meta').querySelectorAll('b'); bs[0].textContent = ph.meta[0]; bs[1].textContent = ph.meta[1];
-  placeCrop();
-}
-function placeCrop() {
-  const ph = photos[sel]; if (!ph) return;
-  const s = $('cropBox').style, c = ph.crop;
-  s.left = c.x * 100 + '%'; s.top = c.y * 100 + '%'; s.width = c.w * 100 + '%'; s.height = c.h * 100 + '%';
-}
-{ // рамка кадра: перетаскивание и угол
-  let st = null;
-  $('cropBox').addEventListener('pointerdown', e => {
-    const ph = photos[sel]; if (!ph) return;
-    e.preventDefault(); try { $('cropBox').setPointerCapture(e.pointerId); } catch (_) {}
-    st = {x: e.clientX, y: e.clientY, c: {...ph.crop}, rs: e.target.classList.contains('hd'), r: $('cropIn').getBoundingClientRect()};
-  });
-  $('cropBox').addEventListener('pointermove', e => {
-    if (!st) return;
-    const ph = photos[sel], dx = (e.clientX - st.x) / st.r.width, dy = (e.clientY - st.y) / st.r.height, c = {...st.c};
-    if (st.rs) { c.w = Math.min(1 - c.x, Math.max(0.1, c.w + dx)); c.h = Math.min(1 - c.y, Math.max(0.1, c.h + dy)); }
-    else { c.x = Math.min(1 - c.w, Math.max(0, c.x + dx)); c.y = Math.min(1 - c.h, Math.max(0, c.y + dy)); }
-    ph.crop = c; placeCrop(); dragging = true; schedule();
-  });
-  const end = () => { if (st) { st = null; dragging = false; schedule(); } };
-  $('cropBox').addEventListener('pointerup', end); $('cropBox').addEventListener('pointercancel', end);
-}
-$('cropReset').addEventListener('click', () => { if (!photos[sel]) return; photos[sel].crop = {x: 0, y: 0, w: 1, h: 1}; placeCrop(); schedule(); });
-$('photoDel').addEventListener('click', () => delPhoto(sel));
-function delPhoto(i) {
-  if (!photos[i]) return;
-  photos.splice(i, 1);
-  if (sel > i || sel >= photos.length) sel = Math.max(0, sel - 1);
-  drawPhotos(); fill();
-  if (!photos.length) { mesh = null; clearScene(); $('stats').textContent = ''; $('goInfo').textContent = ''; $('ecoInfo').textContent = ''; paint(); }
-  else schedule();
-  msg(photos.length ? 'Фото удалено.' : 'Фото удалено. Добавьте новое.');
-}
-
-function sampleImage() {
-  const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
-  const g = c.getContext('2d');
-  const sky = g.createLinearGradient(0, 0, 0, 800); sky.addColorStop(0, '#f6f6f6'); sky.addColorStop(1, '#8a8a8a');
-  g.fillStyle = sky; g.fillRect(0, 0, 1200, 800);
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(900, 210, 110, 0, 7); g.fill();
-  g.fillStyle = '#c8c8c8'; g.beginPath(); g.arc(950, 200, 98, 0, 7); g.fill();
-  for (let i = 0; i < 70; i++) { g.fillStyle = '#fff'; g.fillRect((i * 337) % 1200, (i * 151) % 380, 5, 5); }
-  const hills = (pts, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, 800); pts.forEach(p => g.lineTo(p[0], p[1])); g.lineTo(1200, 800); g.fill(); };
-  hills([[0,560],[170,360],[330,500],[520,280],[760,540],[950,400],[1200,600]], '#555');
-  hills([[0,690],[240,590],[460,690],[700,600],[980,700],[1200,640]], '#222');
-  g.fillStyle = '#f2f2f2'; g.beginPath(); g.moveTo(470,332); g.lineTo(520,280); g.lineTo(572,328); g.lineTo(540,318); g.lineTo(520,338); g.lineTo(496,322); g.fill();
-  g.fillStyle = '#1a1a1a'; g.font = '700 150px "Golos Text", sans-serif'; g.fillText('ЛИТО', 80, 210);
-  addPhoto(c, 'primer', ['пример', '1200 × 800 px']);
-}
-function loadFiles(list) {
-  for (const f of [...list].slice(0, 4 - photos.length)) {
-    if (!f.type.startsWith('image/')) { msg('Нужен файл-картинка (JPG, PNG).'); continue; }
-    const url = URL.createObjectURL(f), im = new Image();
-    im.onload = () => {
-      const nm = f.name.replace(/\.[^.]+$/, '').replace(/[^\wа-яё-]+/gi, '_').slice(0, 40) || 'foto';
-      if (photos.length === 1 && photos[0].name === 'primer') { photos = []; sel = 0; }   // пример заменяется первым своим фото
-      addPhoto(im, nm, [im.naturalWidth + ' × ' + im.naturalHeight + ' px', (f.size / 1024).toFixed(0) + ' КБ']);
-      URL.revokeObjectURL(url); msg('');
-    };
-    im.onerror = () => msg('Не получилось открыть «' + f.name + '».');
-    im.src = url;
-  }
-  if (list.length > 4 - photos.length) msg('Можно до 4 фото, лишние не добавлены.');
-}
-
-function params() {
-  const p = {...P, ...Q[dragging ? 'draft' : P.quality]};
-  if (P.shape === 'cylinder') p.frame = P.frameC;
-  if (photos.length > 1 && p.mode === 'wrap') p.mode = 'window';
-  return p;
-}
-function msg(t) { $('msg').textContent = t; }
-
-// ---------- 3D
-const canvas = $('view');
-let renderer = null, scene, camera, group, rotX = 0.3, rotY = 0, dist = 2.6, size = 100, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-let aim = null, spinN = 0;                       // куда плавно доворачиваем вид (кнопки «к фото»)
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// угол вида, при котором фото k смотрит на зрителя
-function photoAngle(k) {
-  const n = Math.max(1, photos.length), r = (P.rot || 0) * Math.PI / 180;
-  return -(r + k * 2 * Math.PI / n);
-}
-function nearestPhoto() {
-  const n = Math.max(1, photos.length); let best = 0, bd = 9;
-  for (let k = 0; k < n; k++) {
-    let d = ((rotY - photoAngle(k)) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
-    if (Math.abs(d) < bd) { bd = Math.abs(d); best = k; }
-  }
-  return {k: best, d: bd};
-}
-function lookAt(k) {
-  const n = Math.max(1, photos.length); k = ((k % n) + n) % n;
-  let t = photoAngle(k), d = ((t - rotY) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
-  auto = false; aim = {y: rotY + d, x: 0.12};
-  if (calm) { rotY = aim.y; rotX = aim.x; aim = null; draw(); }
-  lookLabel();
-}
-function lookStep(s) {
-  const n = photos.length;
-  if (n > 1) { const {k, d} = nearestPhoto(); lookAt(d < 0.2 ? k + s : (s > 0 ? k + 1 : k)); return; }
-  auto = false; aim = {y: (aim ? aim.y : rotY) - s * Math.PI / 2, x: 0.12};   // одно фото: шаг 90°
-  if (calm) { rotY = aim.y; rotX = aim.x; aim = null; draw(); }
-}
-function lookLabel() {
-  const el = $('lookLab'); if (!el) return;
-  const n = photos.length, y = aim ? aim.y : rotY;
-  if (!n) { el.textContent = 'Нет фото'; el.classList.remove('on'); return; }
-  const keep = rotY; rotY = y; const {k, d} = nearestPhoto(); rotY = keep;
-  const on = d < 0.2;
-  el.textContent = on ? (n > 1 ? `Фото ${k + 1} из ${n}` : 'Фото спереди') : (n > 1 ? 'К фото ' + (k + 1) : 'К фото');
-  el.classList.toggle('on', on);
-}
-function movePhoto(dx, dy) {
-  const k = P.shape === 'cylinder' ? 0.5 : 0.35;
-  P.rot = ((Math.round(P.rot + dx * k) + 540) % 360) - 180;
-  if (sphereLike()) P.vShift = Math.max(-60, Math.min(60, Math.round(P.vShift - dy * 0.3)));
-  ['rot', 'vShift'].forEach(k => { $(k).value = P[k]; $(k + 'O').textContent = ranges[k](P[k]); });
-  schedule();
-}
-function init3d() {
-  if (!window.THREE) { msg('3D-превью не загрузилось (нет интернета?), но STL скачать можно.'); return; }
-  renderer = new THREE.WebGLRenderer({canvas, antialias: true});
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  renderer.setClearColor(0x1e2023);
-  scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(35, 1, 1, 10000);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x303236, 0.7));
-  const d = new THREE.DirectionalLight(0xffffff, 0.8); d.position.set(1, 1.2, 1.5); scene.add(d);
-  group = new THREE.Group(); scene.add(group);
-  const ro = new ResizeObserver(draw); ro.observe(canvas);
-  const pts = new Map(); let pinch = 0;
-  canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); auto = false; aim = null; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} if (dragMode === 'photo') dragging = true; });
-  canvas.addEventListener('pointermove', e => {
-    const prev = pts.get(e.pointerId); if (!prev) return;
-    const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
-    pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 2) {                                   // щипок
-      const [a, b] = [...pts.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch) scaleBy(pinch / dd);
-      pinch = dd; return;
-    }
-    if (dragMode === 'photo') { movePhoto(dx, dy); return; }
-    rotY += dx * 0.008; rotX = Math.max(-1.2, Math.min(1.4, rotX + dy * 0.008)); draw(); lookLabel();
-  });
-  const up = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size && dragging) { dragging = false; save(); schedule(); } };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  // колесо мыши и щипок на тачпаде (ctrlKey) приближают; два пальца по тачпаду вращают
-  canvas.addEventListener('wheel', e => {
-    e.preventDefault();
-    const mouse = e.deltaMode !== 0 || (e.deltaX === 0 && e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0 && Math.abs(e.deltaY) >= 50);
-    if (e.ctrlKey || mouse) {
-      scaleBy(1 + (e.ctrlKey ? e.deltaY * 0.01 : e.deltaY * 0.001));
-      if (dragMode === 'photo') { clearTimeout(wheelT); dragging = true; wheelT = setTimeout(() => { dragging = false; save(); schedule(); }, 400); }
-      return;
-    }
-    auto = false; aim = null;
-    if (dragMode === 'photo') { dragging = true; movePhoto(-e.deltaX, -e.deltaY); clearTimeout(wheelT); wheelT = setTimeout(() => { dragging = false; save(); schedule(); }, 400); return; }
-    rotY -= e.deltaX * 0.006; rotX = Math.max(-1.2, Math.min(1.4, rotX - e.deltaY * 0.006)); draw(); lookLabel();
-  }, {passive: false});
-  canvas.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); if (round()) lookStep(e.key === 'ArrowRight' ? 1 : -1); else { auto = false; rotY += e.key === 'ArrowRight' ? 0.3 : -0.3; draw(); } }
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); auto = false; rotX = Math.max(-1.2, Math.min(1.4, rotX + (e.key === 'ArrowDown' ? 0.2 : -0.2))); draw(); }
-    else if (e.key === '+' || e.key === '=' || e.key === '-') { e.preventDefault(); scaleBy(e.key === '-' ? 1.1 : 0.9); }
-  });
-  const spin = (ts) => {
-    if (aim) {
-      rotY += (aim.y - rotY) * 0.14; rotX += (aim.x - rotX) * 0.14;
-      if (Math.abs(aim.y - rotY) < 0.002 && Math.abs(aim.x - rotX) < 0.002) { rotY = aim.y; rotX = aim.x; aim = null; lookLabel(); }
-      draw();
-    } else if (auto) {
-      if (round()) { rotY += 0.004; if (++spinN % 20 === 0) lookLabel(); }
-      else rotY = 0.55 * Math.sin(ts / 2200);
-      draw();
-    }
-    requestAnimationFrame(spin);
-  };
-  requestAnimationFrame(spin);
-}
-let wheelT = 0;
-function scaleBy(f) {
-  if (dragMode !== 'photo') { dist = Math.max(1.2, Math.min(6, dist * f)); draw(); return; }
-  const k = P.shape === 'cylinder' ? 'cylSpan' : 'span', el = $(k);
-  P[k] = Math.max(+el.min, Math.min(+el.max, Math.round(P[k] / f / 5) * 5 || P[k]));
-  if (P.shape !== 'cylinder' && P.mode === 'wrap') P.mode = 'window';
-  el.value = P[k]; $(k + 'O').textContent = ranges[k](P[k]); fill(); schedule();
-}
-function draw() {
-  if (!renderer) return;
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
-  if (canvas.width !== Math.round(w * renderer.getPixelRatio())) renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.updateProjectionMatrix();
-  camera.position.set(0, size * 0.15, size * dist); camera.lookAt(0, 0, 0);
-  group.rotation.set(rotX, rotY, 0);
-  renderer.render(scene, camera);
-}
-function clearScene() {
-  if (!renderer) return;
-  group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-  group.clear(); draw();
-}
-function geom(m) {
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(m.pos.slice(), 3));
-  geo.setIndex(new THREE.BufferAttribute(m.idx, 1));
-  geo.computeVertexNormals();
-  return geo;
-}
-function showMesh(m) {
-  if (!renderer) return;
-  clearScene();
-  const geo = geom(m);
-  let mat;
-  if (P.view === 'glow') {
-    // доля света exp(−k·Δt), на экран — с гаммой 2.2, как фото
-    const k = Math.log(m.info.range || 14) / (m.info.tMax - m.info.tMin), col = new Float32Array(m.thick.length * 3);
-    for (let i = 0; i < m.thick.length; i++) {
-      const tr = Math.exp(-k * Math.max(0, m.thick[i] - m.info.tMin) / 2.2);
-      col[i*3] = tr; col[i*3+1] = 0.88 * tr; col[i*3+2] = 0.68 * tr;
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    mat = new THREE.MeshBasicMaterial({vertexColors: true, side: THREE.DoubleSide});
-  } else {
-    mat = new THREE.MeshStandardMaterial({color: 0xf1eee8, roughness: 0.55, metalness: 0});
-  }
-  const [sx, sy, sz] = m.info.size;
-  size = Math.max(sx, sy, sz);
-  const holder = new THREE.Group();
-  holder.rotation.x = -Math.PI / 2;
-  const obj = new THREE.Mesh(geo, mat); obj.position.z = -sz / 2; holder.add(obj);
-  let low = -sz / 2;
-  if (m.lid) {                                    // крышка чуть ниже шара, как в разобранном виде
-    const lg = geom(m.lid), lm = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({color: 0xdad6ce, roughness: 0.6}));
-    const lh = m.lid.info.size[2];
-    lm.position.z = -sz / 2 - lh - size * 0.08; holder.add(lm);
-    low = lm.position.z;
-  }
-  group.add(holder);
-  const grid = new THREE.GridHelper(size * 2.4, 24, 0x4a4d52, 0x2c2e32);
-  grid.position.y = low - 0.2; group.add(grid);
-  draw();
-}
-function stats(m) {
-  const info = m.info;
-  const f = (v) => typeof v === 'number' ? mm(v) + ' мм' : v;
-  const s = [['Габариты', info.size.map(v => v.toFixed(0)).join(' × ') + ' мм'], ...info.extra.map(([a, b]) => [a, f(b)]),
-    ['Пластик', `≈ ${Math.round(info.grams)} г PLA` + (m.lid ? ` + крышка ${Math.round(m.lid.info.grams)} г` : '')],
-    ['Файл', fileLine(m)]];
-  if (info.step) s.push(['Шаг сетки', info.step.toFixed(2).replace('.', ',') + ' мм']);
-  $('stats').innerHTML = s.map(() => '<div><span></span><b></b></div>').join('');
-  $('stats').querySelectorAll('div').forEach((d, i) => { d.children[0].textContent = s[i][0]; d.children[1].textContent = s[i][1]; });
-  const is3 = P.fmt === '3mf';
-  $('goInfo').textContent = `${Math.round(info.grams + (is3 && m.lid ? m.lid.info.grams : 0))} г · ≈ ${mm(fileMB(m))} МБ`;
-  $('goLab').textContent = is3 ? 'Скачать для Bambu' : (m.lid ? 'Скачать шар' : 'Скачать STL');
-  $('saveLid').hidden = is3 || !m.lid;
-  $('fmtNote').textContent = is3
-    ? 'Один файл: ' + (m.lid ? 'шар и крышка на одной пластине, ' : '') + (sphereLike() ? 'блокировщик поддержек внутри шара, ' : '') + 'настройки Bambu Lab A1 0,4 + PLA Basic: слой 0,12, 6 стенок, 100%, 60/100 мм/с. Сжат примерно в 6 раз легче STL.'
-    : 'STL без настроек: их придётся выставить в слайсере вручную (см. ниже).';
-}
-// 3MF: индексированные вершины + сжатие, около 9 байт на треугольник
-const triBytes3mf = 9;
-function fileMB(m) {
-  const t = m.info.tris + (m.lid ? m.lid.info.tris : 0);
-  return P.fmt === '3mf' ? (t * triBytes3mf + 40000) / 1e6 : m.info.bytes / 1e6;
-}
-function fileLine(m) {
-  const t = Math.round(m.info.tris / 1000) + ' тыс. треуг.';
-  return P.fmt === '3mf' ? `${t}, 3MF ≈ ${mm(fileMB(m))} МБ (STL был бы ${mm(m.info.bytes / 1e6)})` : `${t}, STL ${mm(m.info.bytes / 1e6)} МБ`;
-}
-
-let timer = 0;
-function schedule() { clearTimeout(timer); timer = setTimeout(update, dragging ? 40 : 160); }
-function update() {
-  if (!photos.length) return;
-  saved = false;
-  try { mesh = LithoCore.build(photos.map(cropped), params()); showMesh(mesh); stats(mesh); msg(''); }
-  catch (e) { mesh = null; $('goInfo').textContent = ''; msg(e.message); }
-  paint();
-}
-
-// ---------- события
-nums.forEach(k => $(k).addEventListener('input', () => {
-  const v = parseFloat($(k).value); if (!isFinite(v)) return;
-  P[k] = v; if (k === 'diameter') $('radius').value = v / 2;
-  save(); paint(); schedule();
-}));
-$('radius').addEventListener('input', () => {
-  const v = parseFloat($('radius').value); if (!isFinite(v)) return;
-  P.diameter = v * 2; $('diameter').value = P.diameter; save(); schedule();
-});
-Object.keys(ranges).forEach(k => $(k).addEventListener('input', () => {
-  P[k] = parseFloat($(k).value); $(k + 'O').textContent = ranges[k](P[k]); save(); schedule();
-}));
-document.querySelectorAll('[data-shape]').forEach(b => b.addEventListener('click', () => {
-  const was = P.shape; P.shape = b.dataset.shape;
-  if (P.shape === 'cylinder' && P.diameter > 150) P.diameter = 80;
-  if (P.shape === 'ornament' && was !== 'ornament') { P.lid = true; if (P.diameter > 90) P.diameter = 80; }
-  fill(); save(); schedule();
-}));
-$('invert').addEventListener('change', () => { P.invert = $('invert').checked; save(); schedule(); });
-$('lid').addEventListener('change', () => { P.lid = $('lid').checked; if (P.lid && !P.holeD) P.holeD = 40; fill(); save(); schedule(); });
-$('loopD').addEventListener('change', () => { P.loopD = +$('loopD').value; save(); schedule(); });
-$('fmt').addEventListener('change', () => { P.fmt = $('fmt').value; save(); if (mesh) stats(mesh); });
-$('quality').addEventListener('change', () => { P.quality = $('quality').value; save(); schedule(); });
-$('curve').addEventListener('change', () => { P.curve = $('curve').value; save(); paint(); schedule(); });
-$('mWrap').addEventListener('click', () => { P.mode = 'wrap'; fill(); save(); schedule(); });
-$('mWin').addEventListener('click', () => { P.mode = 'window'; fill(); save(); schedule(); });
-$('vGlow').addEventListener('click', () => { P.view = 'glow'; fill(); save(); if (mesh) showMesh(mesh); });
-$('vPlain').addEventListener('click', () => { P.view = 'plain'; fill(); save(); if (mesh) showMesh(mesh); });
-$('dView').addEventListener('click', () => { dragMode = 'view'; fill(); });
-$('lookPrev').addEventListener('click', () => lookStep(-1));
-$('lookNext').addEventListener('click', () => lookStep(1));
-$('lookLab').addEventListener('click', () => { const {k} = nearestPhoto(); lookAt(k); });
-$('dPhoto').addEventListener('click', () => { dragMode = 'photo'; auto = false; rotX = 0.15; rotY = 0; if (P.mode === 'wrap' && sphereLike()) P.mode = 'window'; fill(); schedule(); });
-$('eco').addEventListener('click', () => {
-  const before = mesh ? Math.round(mesh.info.grams) : null;
-  P.tMax = Math.min(P.tMax, 2.4); P.bg = 1;
-  if (sphereLike() && P.mode === 'wrap') { P.mode = 'window'; P.span = Math.min(P.span, 140); }
-  if (P.shape === 'cylinder') P.cylSpan = Math.min(P.cylSpan, 240);
-  fill(); save(); update();
-  if (before && mesh) $('ecoInfo').innerHTML = `Было ≈ ${before} г, стало ≈ <b>${Math.round(mesh.info.grams)} г</b>`;
-});
-document.querySelectorAll('[data-act=sample]').forEach(b => b.addEventListener('click', () => { if (photos.length >= 4) photos.pop(); sampleImage(); }));
-document.querySelectorAll('[data-act=reset]').forEach(b => b.addEventListener('click', () => { P = {...DEF}; save(); fill(); schedule(); }));
-document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
-  const t = $(b.dataset.go);
-  if (b.dataset.go === 'save') { t.focus(); return; }
-  t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
-}));
-$('fs').addEventListener('click', async () => {
-  try { document.fullscreenElement ? await document.exitFullscreen() : await document.querySelector('.stage').requestFullscreen(); }
-  catch (e) { msg('Полноэкранный режим здесь недоступен.'); }
-});
-$('file').addEventListener('change', e => { loadFiles(e.target.files); e.target.value = ''; });
-const drop = $('sPhoto'), addT = $('drop');
-['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); addT.classList.add('over'); }));
-['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => addT.classList.remove('over')));
-drop.addEventListener('drop', e => { e.preventDefault(); loadFiles(e.dataTransfer.files); });
-
-const dlP = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
-async function download(which) {
-  if (!photos.length) return;
-  clearTimeout(timer); dragging = false;
-  const btn = which === 'lid' ? $('saveLid') : $('save');
-  btn.disabled = true; $('busy').style.display = 'grid'; msg('');
-  await new Promise(r => setTimeout(r, 30));
-  try {
-    if (!mesh) update();
-    if (!mesh) throw new Error($('msg').textContent || 'Модель не построена');
-    const part = which === 'lid' ? mesh.lid : mesh;
-    if (!part) throw new Error('Крышка выключена');
-    const dim = round() ? 'D' + P.diameter : 'W' + P.width;
-    const nm = photos.length > 1 ? photos.length + 'foto' : photos[0].name;
-    const base = `litofania_${NAMES[P.shape]}_${nm}_${dim}`;
-    let name, blob;
-    if (P.fmt === '3mf' && which !== 'lid' && window.Bambu3MF) {
-      const sph = sphereLike();
-      const objs = [{name: base, mesh, support: sph,
-        blocker: sph ? {r: P.diameter / 2 + 5, z0: mesh.info.zc + 2, z1: mesh.info.size[2] + 3} : null}];
-      if (mesh.lid) objs.push({name: base + '_kryshka', mesh: mesh.lid, support: false});
-      blob = await Bambu3MF.build(objs, {title: base});
-      name = base + '.3mf';
-    } else {
-      const stl = LithoCore.toSTL(part, 'lithophane ' + P.shape + (which === 'lid' ? ' lid' : ''));
-      name = which === 'lid' ? `litofania_${NAMES[P.shape]}_D${P.diameter}_kryshka.stl` : base + '.stl';
-      blob = new Blob([stl], {type: 'model/stl'});
-    }
-    const dl = window.claude ? await dlP : null;
-    if (dl) {
-      try { await dl.save({filename: name, data: blob}); msg('Готово: ' + name); saved = true; }
-      catch (e) { msg(e && e.code === 'declined' ? 'Сохранение отменено.' : 'Не удалось сохранить: ' + ((e && e.message) || e)); }
-    } else {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      msg('Скачивается: ' + name); saved = true;
-    }
-  } catch (e) { msg(e.message); }
-  btn.disabled = false; $('busy').style.display = 'none'; paint();
-}
-$('save').addEventListener('click', () => download('ball'));
-$('saveLid').addEventListener('click', () => download('lid'));
-
-fill();
-init3d();
-drawPhotos();
-sampleImage();
-}
-</script>
+<script src="tree.js?v=20261218f"></script>
+<script src="app.js?v=20261218f"></script>
 </body>
 </html>

@@ -18,3 +18,10 @@ World (18.12, replaced the metro look the user called unprofessional, type too b
 - Shape picker: 2-column tiles, 22 px outline icon beside name + one-line use; selected = ink border (2 px) + tinted fill + red icon. No colour per shape, no line stubs
 - Download: ink-black 44 px button with weight and MB, sticky at panel bottom; fixed bottom bar under 1000 px
 - Print steps: 5 columns, each with a 2 px ink top rule and mono step number; settings as hairline key/value tables
+
+## Added 2026-12-18
+- Viewer column is sticky (desktop top 12px; phones: sticky band 42vh at the top), so shape/size changes are always visible.
+- 100 ₸ coin (Ø 24,5 мм, nickel-silver rim, brass centre) stands to the right of the model at true scale; the scale note sits under the view switch in PT Mono 11px.
+- Size = preset chips (ink fill when chosen) + range slider; numbers for walls/hole/margins live in «Тонкая настройка».
+- Colour slots: 2-column cards with a swatch dot; catalogue = 10-column grid of square swatches, chosen one gets a double ring. Brush bar and tree bar are dark overlays on the stage, same style as the view switch.
+- Cart rows: round photo thumb ringed with the base filament colour, qty stepper, price, remove ×. Tips = left ink rule on a pale field; warnings use the china-marker red rule.

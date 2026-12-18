@@ -179,10 +179,11 @@
       const Aw = wrap ? TAU : A;
       // полоса с фото помещается между сплошными зонами; если высоты мало, она сдвигается туда, где места больше
       const hMax = Math.max(0.15, (latTop - latBot) / 2);
-      band = imgs.map(im => {
+      band = imgs.map((im, k) => {
         const want = Aw / (2 * (im.w / im.h)), hh = Math.min(want, hMax);
         const vk = hh / want;                                           // какая доля высоты фото помещается
-        const lc = Math.max(latBot + hh, Math.min(latTop - hh, latC));   // центр полосы
+        const vs = ((p.vShifts && p.vShifts[k]) || 0) * PI / 180;          // свой сдвиг фото вверх/вниз
+        const lc = Math.max(latBot + hh, Math.min(latTop - hh, latC + vs));   // центр полосы
         const img = fitTo(im, Math.round(Aw / lonPitch), Math.round(2 * hh / latPitch / vk));
         // край полосы упирается в сплошную зону: там фото не уходит в фон, а плавно переходит в утолщение
         return { img, hh, vk, lc, atTop: lc + hh >= latTop - 1e-6, atBot: lc - hh <= latBot + 1e-6 };
@@ -207,8 +208,10 @@
       const vv = Math.max(-0.5, Math.min(0.5, (b.lc - lat) / (2 * b.hh)));  // −0.5..0.5 по высоте полосы
       return sample(b.img, u, 0.5 + vv * b.vk, wrap);
     }
+    let who = -1;                                                      // какое фото дало яркость точке
     function bright(theta, phi) {
       const st = Math.sin(theta), ct = Math.cos(theta);
+      who = -1;
       if (band) {
         const lat = PI / 2 - theta;
         const l = phi + PI / 2 - rot;
@@ -217,6 +220,7 @@
         const bk = band[((kk % n) + n) % n], hh = bk.hh, vv = Math.abs(bk.lc - lat) / hh;  // 0 в центре, 1 на краю
         const capSide = lat > bk.lc ? bk.atTop : bk.atBot;
         if (vv >= 1 && !capSide) return bg;
+        who = ((kk % n) + n) % n;
         let val = bandVal(kk, dl, lat);
         if (!wrap) {                                                       // плавный стык с соседом
           const t = (Math.abs(dl) - (A / 2 - seam)) / seam;
@@ -238,7 +242,7 @@
         const vt = v < 0 && w.touchTop, vb = v > 1 && w.touchBot;
         if (u < 0 || u > 1 || ((v < 0 || v > 1) && !vt && !vb)) continue;
         if (vt) v = 0; if (vb) v = 1;
-        best = d;
+        best = d; who = wins.indexOf(w);
         const ev = (v <= 0 && w.touchTop) || (v >= 1 && w.touchBot) ? 1 : Math.min(v, 1 - v);
         const s0 = sample(w.im, u, v, false);
         const eu = Math.min(u, 1 - u) / w.fu, evv = ((w.touchTop && v < 0.5) || (w.touchBot && v >= 0.5) ? 1 : ev) / w.fv;   // мягкий край окна
@@ -261,7 +265,7 @@
     // --- внешняя поверхность
     const ringsO = hole > 0 ? M : M - 1, ringsI = hole > 0 ? MI : MI - 1;
     const nO = 1 + ringsO * N + (hole > 0 ? 0 : 1), nI = 1 + ringsI * NI + (hole > 0 ? 0 : 1);
-    const pos = new Float32Array((nO + nI) * 3), thick = new Float32Array(nO + nI);
+    const pos = new Float32Array((nO + nI) * 3), thick = new Float32Array(nO + nI), photoOf = new Int8Array(nO + nI).fill(-1);
     const cosP = new Float64Array(N), sinP = new Float64Array(N);
     for (let j = 0; j < N; j++) { cosP[j] = Math.cos(TAU * j / N); sinP[j] = Math.sin(TAU * j / N); }
     const put = (k, r, th, j, cs, sn) => { const s = Math.sin(th); pos[k * 3] = r * s * cs[j]; pos[k * 3 + 1] = r * s * sn[j]; pos[k * 3 + 2] = r * Math.cos(th); };
@@ -271,7 +275,9 @@
     for (let i = 1; i <= ringsO; i++) {
       const th = thOut * i / M, last = hole > 0 && i === ringsO;
       for (let j = 0; j < N; j++) {
+        who = -1;
         const t = last ? tMax : thickAt(th, TAU * j / N);
+        photoOf[k] = who;
         if (i === 1) sumTop += t;
         thick[k] = t; put(k, ri + t, th, j, cosP, sinP); k++;
       }
@@ -310,20 +316,26 @@
     }
 
     const out = { pos: Array.from(pos), idx: tris, thick: Array.from(thick) };
+    // части модели: диапазоны треугольников и вершин (для кисти и цветов)
+    const parts = [{ name: 'ball', t0: 0, t1: tris.length / 3, v0: 0, v1: pos.length / 3 }];
+    const mark = (name, t0, v0) => parts.push({ name, t0, t1: out.idx.length / 3, v0, v1: out.pos.length / 3 });
     // петелька: тор в плоскости XZ, нижняя часть утоплена в сплошную шапочку
     if (loop) {
       const Rr = lRr, r = lr;
       // низ кольца утоплен в стенку, а отверстие целиком выше наружной поверхности (+1 мм)
       const zc = ri + Math.max(0.6 + Rr + r, tMax + 1 + Rr - r);
+      const t0 = out.idx.length / 3, v0 = out.pos.length / 3;
       append(out, sweep(circle(r, 16, Rr, 0), 48), tMax, (x, y, z) => [x, z, zc + y]);
+      mark('loop', t0, v0);
     }
     // втулка под защёлку крышки: труба внутри шара от плоскости отверстия
     const sleeve = { h: 5, w: 2 };
-    if (lid) append(out, sweep([[hole, z0], [hole + sleeve.w, z0], [hole + sleeve.w, z0 + sleeve.h], [hole, z0 + sleeve.h]], Math.max(64, NI)), tMax);
+    if (lid) { const t0 = out.idx.length / 3, v0 = out.pos.length / 3; append(out, sweep([[hole, z0], [hole + sleeve.w, z0], [hole + sleeve.w, z0 + sleeve.h], [hole, z0 + sleeve.h]], Math.max(64, NI)), tMax); mark('sleeve', t0, v0); }
 
     const mesh = finish(Float32Array.from(out.pos), Uint32Array.from(out.idx), Float32Array.from(out.thick), {
       tMin, tMax, frameT: tMax,
-      extra: [['Ø снаружи', 2 * R], ['Ø внутри', 2 * ri], ['Отверстие', hole ? 2 * hole : 'нет']] });
+      extra: [['Ø снаружи', 2 * R], ['Ø внутри', 2 * ri], ['Отверстие', hole ? 2 * hole : 'нет']], parts, R, n });
+    const po = new Int8Array(mesh.pos.length / 3).fill(-1); po.set(photoOf.subarray(0, Math.min(photoOf.length, po.length))); mesh.photoOf = po;
     if (lid) mesh.lid = buildLid(hole, Math.sqrt(R * R - z0 * z0), sleeve, p);
     return mesh;
   }
@@ -456,8 +468,17 @@
   }
 
   // imgs — одно изображение или массив (до 4)
+  const prepCache = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function prepared(im, p) {
+    const key = [p.smooth, p.contrast, p.brightness, p.gamma, p.invert].join('|');
+    const c = prepCache && prepCache.get(im);
+    if (c && c.key === key) return c.img;
+    const img = prepare(im, p);
+    if (prepCache) prepCache.set(im, { key, img });
+    return img;
+  }
   function build(src, p) {
-    const list = (Array.isArray(src) ? src : [src]).slice(0, 4).map(im => prepare(im, p));
+    const list = (Array.isArray(src) ? src : [src]).slice(0, 4).map(im => prepared(im, p));
     if (!list.length) throw new Error('Нет фото');
     const sh = p.shape || 'sphere';
     if (sh === 'sphere' || sh === 'ornament') return buildSphere(list, { ...p, loop: sh === 'ornament' ? p.loop !== false : false });
